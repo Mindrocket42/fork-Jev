@@ -1,20 +1,24 @@
 {
   "name": "Jev",
-  "model_id": "jev-1.13.0",
+  "model_id": "jev-1.14.0",
+  "previous_model_id": "jev-1.13.0",
   "alias": "jev-latest",
   "preview_alias": "jev-preview",
   "org": "TypeSafe AI",
   "class": "System One",
-  "released": "2026-09-15",
+  "released": "2026-10-14 (1.14) · 2026-09-15 (1.13)",
   "tagline": "Frontier-intelligence function call: unstructured state in, typed probabilistic decisions out",
   "context_window": 64000,
   "state_plus_longest_question": 32000,
+  "long_context_window": 262000,
+  "long_context_header": "TypeSafe-Danger-Zone-Long-Context: true",
   "knowledge": "Common-sense judgment; not a knowledge-cutoff chat model",
   "modalities": {
-    "input": ["text", "json object", "json array"],
-    "output": ["typed Choice", "typed Score", "typed Noul"],
-    "not_supported": ["image", "audio", "video", "generated prose"]
+    "input": ["text", "json object", "json array", "PNG/JPEG images (opt-in header)"],
+    "output": ["typed Choice", "typed Score", "typed Noul", "typed Box (Jev 1.14, Dreamer-ready)"],
+    "not_supported": ["audio", "video", "generated prose"]
   },
+  "images_header": "TypeSafe-Danger-Zone-Images: true",
   "pricing": {
     "input_per_mtok_usd": 0.042,
     "input_per_btok_usd": 42.0,
@@ -24,7 +28,7 @@
   "rate_limits": {
     "tokens_per_second": 250000,
     "requests_per_minute": 1200,
-    "note": "Limits can change without notice during early access."
+    "note": "Org-level limits in console.typesafe.ai/rate-limits; SDKs retry 429/529 with backoff."
   },
   "latency_ms": { "typical_low": 70, "typical_high": 500 },
   "training": {
@@ -33,26 +37,49 @@
     "customer_data": false,
     "note": "Same weights for every account. Shape answers via state, instructions, and criteria."
   },
-  "primitives": ["choice", "score", "noul"],
+  "primitives": ["choice", "score", "noul", "box"],
   "choice_cardinality_max": 255,
   "language": {
     "primary": "English",
     "other": "Handled but not equally well; test and watch confidence."
   },
+  "versions": [
+    {
+      "version": "Jev 1.14",
+      "model_id": "jev-1.14.0",
+      "released": "2026-10-14",
+      "price": "$0.042 / MTok input · output free",
+      "context": "64k / 32k (262k opt-in)",
+      "input": "Text, JSON, Images (PNG/JPEG)",
+      "primitives": "Choice, Score, Noul, Box"
+    },
+    {
+      "version": "Jev 1.13",
+      "model_id": "jev-1.13.0",
+      "released": "2026-09-15",
+      "price": "$0.042 / MTok input · output free",
+      "context": "64k / 32k (262k opt-in)",
+      "input": "Text, JSON, Images (PNG/JPEG)",
+      "primitives": "Choice, Score, Noul"
+    }
+  ],
   "operator_gotchas": [
-    "Jev does not generate text, code, or explanations",
+    "Jev does not generate text, code, or explanations — pair with a generative LLM for language",
     "Question IDs are for your code; they are not sent to the model",
-    "Noul has no separate confidence field — the probability is the signal",
-    "Questions in one request are independent; dependencies need a second call",
-    "Do not count, do arithmetic, or compare dates in the model — keep that in code",
-    "Accuracy falls as unrelated state grows (context rot)",
-    "Cannot LoRA / fine-tune; customize through the request",
-    "Pin jev-1.13.0 if you have tuned thresholds against that version"
+    "Noul has no separate confidence field — P(yes) near 0.5 is uncertainty, not medium intensity",
+    "Choice always picks a winner — pair with a Companion Noul when 'none fit' is possible",
+    "Score confidence is distance-aware (MAD_unif): bimodal splits drop confidence even if expected score looks normal",
+    "Box (Jev 1.14) and image inputs are Dreamer-ready and require TypeSafe-Danger-Zone-Images: true",
+    "Questions in one request run in parallel and cannot see each other's answers",
+    "Do not count, do arithmetic, or compare dates in the model — keep deterministic logic in code",
+    "Accuracy falls as unrelated state grows (context rot) — filter state before sending",
+    "Cannot LoRA / fine-tune; customize through state, instructions, and criteria; pin versioned IDs once thresholds are tuned"
   ],
   "endpoint": "POST https://openrouter.ai/api/alpha/decisions",
   "sdks": ["typesafe-sdk (Python)", "@typesafe-ai/sdk (JavaScript)"],
   "where_it_runs": [
     {"name": "TypeSafe API", "url": "https://console.typesafe.ai"},
+    {"name": "OpenRouter Decisions", "url": "https://openrouter.ai/docs"},
     {"name": "Playground", "url": "https://console.typesafe.ai/playground"},
     {"name": "Python SDK", "url": "https://github.com/typesafe-ai/typesafe-sdk-python"},
     {"name": "Agent skill", "url": "https://github.com/typesafe-ai/skills"},
@@ -62,10 +89,13 @@
     "announcement": "https://typesafe.ai/blog/introducing-system-one-models-and-jev",
     "docs": "https://docs.typesafe.ai/",
     "models": "https://docs.typesafe.ai/models",
+    "primitives": "https://docs.typesafe.ai/primitives",
+    "patterns": "https://docs.typesafe.ai/patterns",
+    "confidence": "https://docs.typesafe.ai/confidence",
     "api": "https://docs.typesafe.ai/api",
     "console": "https://console.typesafe.ai",
     "evals": "https://evals.typesafe.ai/",
-    "jaggedness": "https://docs.typesafe.ai/model-jaggedness/jev-1.13"
+    "jaggedness": "https://docs.typesafe.ai/model-jaggedness"
   },
-  "disclaimer": "Unofficial community showcase. Specs from TypeSafe docs and the 15 Sep 2026 announcement. Not affiliated with TypeSafe AI."
+  "disclaimer": "Unofficial community showcase. Specs grounded in live docs.typesafe.ai (Jev 1.13 & Jev 1.14). Not affiliated with TypeSafe AI."
 }

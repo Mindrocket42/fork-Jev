@@ -47,6 +47,13 @@ from jev_lab.home import (
 )
 from jev_lab.policy import ticket_policy
 from jev_lab.redact import redact_string
+from jev_lab.suites import (
+    DEFAULT_GENERATOR_MODEL,
+    GENERATOR_MODELS,
+    estimate_suite_bill,
+    generate_custom_suite,
+    load_canned_suites,
+)
 
 ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
@@ -108,7 +115,10 @@ def health() -> dict[str, Any]:
             "model_card": True,
             "live_judge": bool(load_api_key()),
             "smart_home": True,
+            "lesson_suites": True,
+            "use_case_generator": bool(load_api_key()),
         },
+        "default_generator_model": DEFAULT_GENERATOR_MODEL,
     }
 
 
@@ -152,6 +162,60 @@ def playground() -> Any:
     return _load("playground.json")
 
 
+@app.get("/api/suites")
+def suites() -> dict[str, Any]:
+    return {
+        "suites": load_canned_suites(),
+        "generator_models": GENERATOR_MODELS,
+        "default_generator_model": DEFAULT_GENERATOR_MODEL,
+        "live": bool(load_api_key()),
+    }
+
+
+class SuiteEstimateRequest(BaseModel):
+    use_case: str = Field("", max_length=2000)
+    model: str | None = None
+    verify_with_jev: bool = True
+
+
+@app.post("/api/suites/estimate")
+def suites_estimate(req: SuiteEstimateRequest) -> dict[str, Any]:
+    return estimate_suite_bill(
+        use_case=req.use_case,
+        model_id=req.model,
+        verify_with_jev=req.verify_with_jev,
+    )
+
+
+class SuiteGenerateRequest(BaseModel):
+    use_case: str = Field(..., min_length=6, max_length=2000)
+    industry: str = Field("", max_length=200)
+    daily_volume: int = Field(20000, ge=100, le=10_000_000)
+    risk_level: str = Field("medium", max_length=40)
+    model: str | None = None
+    verify_with_jev: bool = True
+
+
+@app.post("/api/suites/generate")
+def suites_generate(req: SuiteGenerateRequest) -> dict[str, Any]:
+    if not load_api_key():
+        raise HTTPException(
+            400,
+            "Custom suite synthesis needs OPENROUTER_API_KEY in .env. Use the 3 built-in canned suites offline, or configure an OpenRouter key.",
+        )
+    try:
+        return generate_custom_suite(
+            req.use_case,
+            industry=req.industry,
+            daily_volume=req.daily_volume,
+            risk_level=req.risk_level,
+            model_id=req.model,
+            verify_with_jev=req.verify_with_jev,
+        )
+    except OpenRouterError as exc:
+        raise _live_failure(exc) from exc
+
+
 @app.get("/api/fixtures/{name}")
 def fixture(name: str) -> Any:
     safe = name.replace("..", "").replace("/", "")
@@ -185,11 +249,21 @@ def cost_fanout(req: FanoutRequest) -> dict[str, Any]:
 
 class PolicyRequest(BaseModel):
     answers: dict[str, Any]
+    act_at: float = Field(0.8, ge=0.0, le=1.0)
+    confirm_at: float = Field(0.5, ge=0.0, le=1.0)
+    urgent_at: float = Field(0.7, ge=0.0, le=1.0)
+    angry_at: float = Field(1.5, ge=0.0, le=10.0)
 
 
 @app.post("/api/policy/ticket")
 def policy_ticket(req: PolicyRequest) -> dict[str, Any]:
-    return ticket_policy(req.answers)
+    return ticket_policy(
+        req.answers,
+        act_at=req.act_at,
+        confirm_at=req.confirm_at,
+        urgent_at=req.urgent_at,
+        angry_at=req.angry_at,
+    )
 
 
 class JudgeRequest(BaseModel):

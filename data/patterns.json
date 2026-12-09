@@ -1,34 +1,60 @@
 {
-  "title": "Four patterns that actually use Jev",
+  "title": "Six official TypeSafe patterns",
   "source": "https://docs.typesafe.ai/patterns",
   "items": [
     {
       "id": "fan-out",
       "name": "Speculative fan-out",
-      "what": "Send every question the code might need, including ones that only matter on some paths.",
-      "why": "Questions run in parallel. Unused answers are cheap. Serial calls re-pay the state.",
-      "code_owns": "Which answers to read."
+      "goal": "Spend less · Faster",
+      "benefits": ["Cost", "Speed"],
+      "what": "Send every question the code might need in one request — including speculative branch questions — and let your code read only what applies.",
+      "why": "State is ingested once and all questions evaluate in parallel. Unused speculative answers are nearly free; serial calls re-pay the entire state every hop.",
+      "code_owns": "Which answers to consume and which branches to ignore."
+    },
+    {
+      "id": "noul-screen",
+      "name": "Screen with a Noul first",
+      "goal": "Spend less · Faster",
+      "benefits": ["Cost", "Speed"],
+      "what": "Fire one tiny yes/no Noul over minimal state first; run the expensive stage (heavy Jev fan-out or generative LLM) only when it passes.",
+      "why": "Drops 70–95% of irrelevant, spam, or no-op traffic for fractions of a cent before heavy inference ever executes.",
+      "code_owns": "The screening threshold and what counts as a clear pass vs review."
+    },
+    {
+      "id": "companion-noul",
+      "name": "Companion Noul",
+      "goal": "Act safely",
+      "benefits": ["Reliability"],
+      "what": "Pair a Choice question with a parallel Noul asking whether ANY option fits, so code knows when none of the closed set applies.",
+      "why": "A Choice must pick one option even on nonsense input. A Companion Noul beats an 'other' option, which competes with real classes for probability mass.",
+      "code_owns": "Ignoring the Choice answer and taking the fallback path whenever the Companion Noul is low."
     },
     {
       "id": "confidence-routing",
-      "name": "Confidence-gated routing",
-      "what": "Treat confidence as a second axis: act / confirm / human.",
-      "why": "A peaked distribution is a different signal from the winning label.",
-      "code_owns": "Thresholds, and the fact that irreversible actions need a higher bar."
+      "name": "Routing by confidence",
+      "goal": "Act safely",
+      "benefits": ["Reliability", "Safety"],
+      "what": "Treat confidence as a second axis alongside the winning label or score: act automatically, confirm, or escalate to a person.",
+      "why": "A Score of 1.0 can hide an opposite-ends split (0.5 / 0 / 0.5). Distance-aware confidence exposes that spread before software acts blindly.",
+      "code_owns": "Confidence cutoffs (act / confirm / human) calibrated on domain data."
+    },
+    {
+      "id": "probability-routing",
+      "name": "Routing by probability",
+      "goal": "Act safely",
+      "benefits": ["Reliability", "Safety"],
+      "what": "Assign stricter probability thresholds to higher-stakes, irreversible actions than to harmless read-only actions.",
+      "why": "Showing a wrong help article at p = 0.70 is recoverable; approving a $25,000 wire transfer demands p ≥ 0.93 or human sign-off.",
+      "code_owns": "The per-action risk ladder and irreversible-action confirmation gates."
     },
     {
       "id": "composite-scoring",
       "name": "Composite scoring",
-      "what": "Split a fuzzy judgment into atomic scores, then weight them in code.",
-      "why": "When the team disagrees with the combined result, you change weights — not a prompt.",
-      "code_owns": "Weights, caps, and the final formula."
-    },
-    {
-      "id": "intent-routing",
-      "name": "Intent routing",
-      "what": "Classify the request, then dispatch to deterministic logic, a specialist LLM, or a person.",
-      "why": "Jev is fast enough to sit on the hot path in front of expensive generation.",
-      "code_owns": "The handler map and what happens on low confidence."
+      "goal": "Combine answers",
+      "benefits": ["Cost", "Reliability", "Speed"],
+      "what": "Split a fuzzy multi-factor judgment into atomic Score primitives, then combine them with explicit weights in code.",
+      "why": "When product priorities shift, you adjust numeric weights and re-rank instantly for $0 — no prompt rewriting or re-running inference.",
+      "code_owns": "Weights, hard veto caps, and the final ranking formula."
     }
   ]
 }

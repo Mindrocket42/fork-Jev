@@ -21,6 +21,66 @@ def noul_decision(
     return "review"
 
 
+def noul_certainty(noul: float) -> float:
+    """Distance from 0.5 uncertainty, scaled 0-1 (matches 2-option Choice confidence)."""
+    p = max(0.0, min(1.0, float(noul)))
+    return round(abs(2.0 * p - 1.0), 4)
+
+
+def choice_confidence(probabilities: list[float]) -> float:
+    """Exact TypeSafe Choice confidence: (p_max - 1/n) / (1 - 1/n)."""
+    n = len(probabilities)
+    if n <= 1:
+        return 1.0 if n == 1 else 0.0
+    p_max = max(float(p) for p in probabilities)
+    uniform = 1.0 / n
+    raw = (p_max - uniform) / (1.0 - uniform)
+    return round(max(0.0, min(1.0, raw)), 4)
+
+
+def score_confidence(probabilities: list[float]) -> float:
+    """Exact TypeSafe Score confidence: distance-aware spread relative to uniform MAD."""
+    n = len(probabilities)
+    if n <= 1:
+        return 1.0 if n == 1 else 0.0
+    probs = [max(0.0, float(p)) for p in probabilities]
+    total = sum(probs)
+    if total <= 0:
+        return 0.0
+    probs = [p / total for p in probs]
+    peak = max(range(n), key=lambda idx: probs[idx])
+    spread = sum(p * abs(i - peak) for i, p in enumerate(probs))
+    even_spread = sum(abs(i - (n - 1) / 2.0) for i in range(n)) / n
+    if even_spread <= 0:
+        return 1.0
+    return round(max(0.0, min(1.0, 1.0 - spread / even_spread)), 4)
+
+
+def pad_box_edges(
+    box: dict[str, float],
+    confidence: float,
+    *,
+    min_confidence: float = 0.6,
+    pad: float = 0.05,
+) -> dict[str, float]:
+    """Pad normalized Jev 1.14 Box coordinates when confidence is below threshold."""
+    left = max(0.0, min(1.0, float(box.get("left", 0.0))))
+    top = max(0.0, min(1.0, float(box.get("top", 0.0))))
+    right = max(left, min(1.0, float(box.get("right", 1.0))))
+    bottom = max(top, min(1.0, float(box.get("bottom", 1.0))))
+    if confidence < min_confidence:
+        left = max(0.0, left - pad)
+        top = max(0.0, top - pad)
+        right = min(1.0, right + pad)
+        bottom = min(1.0, bottom + pad)
+    return {
+        "left": round(left, 4),
+        "top": round(top, 4),
+        "right": round(right, 4),
+        "bottom": round(bottom, 4),
+    }
+
+
 def confidence_route(
     confidence: float,
     *,

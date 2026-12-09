@@ -19,14 +19,14 @@
     {
       "id": "three-primitives",
       "rank": 2,
-      "badge": "API",
-      "title": "Everything is Choice, Score, or Noul",
-      "summary": "Choice picks one option (up to 255) with a full distribution. Score sits on an ordered rubric and can land between levels. Noul is P(yes) from 0 to 1 — and has no separate confidence field.",
-      "detail": "Question IDs are for your code; they are not sent to the model. Write the complete question in instructions even when the ID seems obvious. Mix types freely in one request. A Noul of 0.5 is uncertainty, not a medium score — use Score when you need a spectrum.",
-      "action": "Pick the type whose answer your code can branch on directly.",
+      "badge": "API · Jev 1.14",
+      "title": "Four primitives: Noul, Choice, Score — plus Box in Jev 1.14",
+      "summary": "Jev launched with 3 text primitives (Noul, Choice, Score). Jev 1.14 added Box for image localization (Dreamer-ready). Fan-out is a composition pattern, not a 5th primitive.",
+      "detail": "Question IDs are for your code; they are not sent to the model. Write the complete question in instructions even when the ID seems obvious. Mix types freely in one request. A Noul of 0.5 is uncertainty, not a medium score — use Score when you need a spectrum. Choice always picks a winner, so pair it with a Companion Noul when nothing may fit. Box returns normalized (top, bottom, left, right) edges + confidence over PNG/JPEG images.",
+      "action": "Pick the primitive whose output shape your code can branch on directly.",
       "docs": [
         "https://docs.typesafe.ai/primitives",
-        "https://docs.typesafe.ai/api"
+        "https://docs.typesafe.ai/primitives/box"
       ]
     },
     {
@@ -121,13 +121,14 @@
     {
       "id": "english-and-state",
       "rank": 10,
-      "badge": "Input",
-      "title": "English-first, text-only, structured state wins",
-      "summary": "No image/audio/video input. Pre-process binaries to text. Point questions at nested fields with backticked paths like `ticket.messages[0].text`.",
-      "detail": "English is the primary training language. Other languages including CJK are handled but not equally well — watch confidence. Send only the fields the questions need. Large states full of distractors are a documented accuracy drop.",
-      "action": "Retrieve and filter in code, then send a small JSON state with explicit paths in instructions.",
+      "badge": "Input · Jev 1.14",
+      "title": "Structured JSON state wins — and images/262k are opt-in",
+      "summary": "Jev reads text, JSON objects/arrays, and opt-in PNG/JPEG images (TypeSafe-Danger-Zone-Images: true). Point questions at nested fields with backticked paths like `ticket.messages[0].text`.",
+      "detail": "English is the primary training language; test other languages and watch confidence. Audio and video are not supported natively. Long context (262k) is opt-in via TypeSafe-Danger-Zone-Long-Context: true, though larger states with distractors still degrade accuracy (context rot).",
+      "action": "Retrieve and filter in code first, then send compact JSON state with explicit backticked paths.",
       "docs": [
         "https://docs.typesafe.ai/concepts/state",
+        "https://docs.typesafe.ai/images",
         "https://docs.typesafe.ai/models"
       ]
     }

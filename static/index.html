@@ -3,34 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Jev Showcase — TypeSafe System One, not chat</title>
-  <meta name="description" content="Unofficial TypeSafe Jev lab: Choice, Score, and Noul over the same state. Calibrated probabilities, confidence-gated routing, and what launch posts skip." />
+  <title>Jev Lesson Lab — Interactive TypeSafe System One Studio</title>
+  <meta name="description" content="Interactive visual textbook for TypeSafe Jev 1.14: Noul, Choice, Score, and Box primitives, 6 official patterns, cost & latency visualizer, jaggedness simulator, and custom use-case synthesizer." />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
   <header class="hero">
-    <img src="/static/header.jpg" alt="Jev — a crystalline decision engine emitting parallel judgment beams" class="banner" onerror="this.style.display='none'" />
+    <img src="/static/header.jpg" alt="Jev — a crystalline decision engine emitting parallel judgment beams" class="banner" width="1100" height="280" onerror="this.style.display='none'" />
     <div class="hero-copy">
-      <p class="eyebrow">TypeSafe AI · Jev 1.13 · Unofficial showcase</p>
-      <h1>Jev</h1>
+      <p class="eyebrow">TypeSafe AI · Jev 1.14 Interactive Lesson Lab · Unofficial Showcase</p>
+      <div class="hero-title-row">
+        <h1>Jev Decision Lab</h1>
+        <div class="mastery-pill" id="masteryPill" aria-live="polite">
+          <span class="mastery-dot"></span>
+          <span id="masteryText">Intuitions tested: 0 / 5</span>
+        </div>
+      </div>
       <p class="sub">
-        A <strong>System One</strong> model: unstructured state in, typed probabilistic
-        decisions out. Not a chatbot. This lab surfaces the operator layer —
-        <strong>three primitives</strong>, <strong>parallel fan-out</strong>,
-        <strong>confidence as a second axis</strong>.
+        A <strong>System One</strong> model: unstructured state in, typed probabilistic decisions out.
+        Play with all <strong>4 primitives</strong> (<code>Noul</code>, <code>Choice</code>, <code>Score</code>, and Jev 1.14's new <code>Box</code>),
+        <strong>6 composition patterns</strong>, and <strong>zero-cost policy tuning</strong> — using 3 free canned domains or your own custom use case.
       </p>
       <div class="badges">
-        <span class="badge">Choice · Score · Noul</span>
+        <span class="badge">Noul · Choice · Score · Box (v1.14)</span>
         <span class="badge">$0.042 / MTok · output free</span>
-        <span class="badge">70–500 ms</span>
+        <span class="badge">70–500 ms · 0% schema errors</span>
         <span class="badge" id="liveBadge">checking…</span>
       </div>
       <div class="hero-links">
-        <a class="btn primary" href="/home">Smart home demo</a>
-        <a class="btn ghost" href="#lab">Operator lab</a>
-        <a class="btn ghost" href="https://typesafe.ai/blog/introducing-system-one-models-and-jev" target="_blank" rel="noopener">Announcement</a>
-        <a class="btn ghost" href="https://docs.typesafe.ai/" target="_blank" rel="noopener">Docs</a>
-        <a class="btn ghost" href="https://openrouter.ai/keys" target="_blank" rel="noopener">OpenRouter keys</a>
+        <a class="btn primary" href="#lab">Start Interactive Lab</a>
+        <a class="btn ghost" href="/home">Smart Home Demo</a>
+        <a class="btn ghost" href="https://docs.typesafe.ai/primitives" target="_blank" rel="noopener">Primitives Docs</a>
+        <a class="btn ghost" href="https://docs.typesafe.ai/patterns" target="_blank" rel="noopener">Patterns Docs</a>
+        <a class="btn ghost" href="https://openrouter.ai/keys" target="_blank" rel="noopener">OpenRouter Keys</a>
       </div>
     </div>
   </header>
@@ -38,175 +43,254 @@
   <main>
     <section class="strip" aria-label="At a glance">
       <div class="stat">
-        <div class="stat-n">3</div>
-        <div class="stat-l">primitives, not tokens</div>
+        <div class="stat-n">4</div>
+        <div class="stat-l">typed primitives (v1.14 added Box)</div>
       </div>
       <div class="stat">
-        <div class="stat-n">0%</div>
-        <div class="stat-l">schema errors (by construction)</div>
+        <div class="stat-n">6</div>
+        <div class="stat-l">official composition patterns</div>
       </div>
       <div class="stat">
         <div class="stat-n">~12×</div>
-        <div class="stat-l">cheaper when you fan out</div>
+        <div class="stat-l">cheaper via speculative fan-out</div>
       </div>
       <div class="stat">
-        <div class="stat-n">code</div>
-        <div class="stat-l">owns the workflow</div>
+        <div class="stat-n">$0</div>
+        <div class="stat-l">to retune thresholds &amp; weights in code</div>
       </div>
     </section>
 
     <section class="panel" id="why">
-      <h2>Beyond the latency screenshot</h2>
-      <p class="lede">
-        Most posts stop at “fast structured output.” The docs hide the design
-        rules that actually make Jev usable in software.
-      </p>
-      <div class="pill-grid">
-        <article class="pill">
-          <h3>Not a chatbot</h3>
-          <p>No prose, no code, no explanations. Pair Jev with a generative model when you need language.</p>
+      <div class="section-head">
+        <div>
+          <h2>Beyond the latency screenshot</h2>
+          <p class="lede compact">
+            Most posts stop at “fast structured output.” Click any rule below to jump straight into its live visual lesson.
+          </p>
+        </div>
+      </div>
+      <div class="pillar-grid">
+        <article class="pillar-card">
+          <div class="pillar-top">
+            <span class="pill-tag cyan">4 Primitives</span>
+            <h3>Not a chatbot</h3>
+          </div>
+          <p>No prose, no code, no explanations. Four typed shapes — <code>Noul</code>, <code>Choice</code>, <code>Score</code>, and Jev 1.14's <code>Box</code> — paired with an LLM when you need prose.</p>
+          <button type="button" class="pillar-cta" data-jump-tab="primitives">Explore 4 Primitives →</button>
         </article>
-        <article class="pill">
-          <h3>Fan out</h3>
-          <p>Ask every question over the same state in one call. Speculative questions are almost free.</p>
+
+        <article class="pillar-card spotlight">
+          <div class="pillar-top">
+            <span class="pill-tag gold">Interactive Lesson</span>
+            <h3>Fan out</h3>
+          </div>
+          <p>Ask every question over the same state in <strong>one</strong> call. State is billed once; speculative branches are nearly free.</p>
+          <div id="miniFanoutSlot" class="mini-viz-slot"></div>
+          <button type="button" class="pillar-cta gold" data-jump-tab="patterns" data-jump-pattern="fan-out">Play Fan-Out Lesson →</button>
         </article>
-        <article class="pill">
-          <h3>Confidence gate</h3>
-          <p>The label is what. Confidence is whether to act. Noul has no separate confidence field.</p>
+
+        <article class="pillar-card spotlight">
+          <div class="pillar-top">
+            <span class="pill-tag gold">Interactive Lesson</span>
+            <h3>Confidence gate</h3>
+          </div>
+          <p>The label or score is <em>what</em>. Confidence is <em>whether to act</em>. Noul has no separate confidence field.</p>
+          <div id="miniGateSlot" class="mini-viz-slot"></div>
+          <button type="button" class="pillar-cta gold" data-jump-tab="patterns" data-jump-pattern="confidence-routing">Play Confidence Gate Lesson →</button>
         </article>
-        <article class="pill">
-          <h3>Jagged on purpose</h3>
-          <p>Literal, not a calculator. Count, dates, and arithmetic stay in code.</p>
+
+        <article class="pillar-card">
+          <div class="pillar-top">
+            <span class="pill-tag red">Break &amp; Fix</span>
+            <h3>Jagged on purpose</h3>
+          </div>
+          <p>Literal, not a calculator. Counting, date comparisons, and arithmetic stay deterministic in code.</p>
+          <button type="button" class="pillar-cta" data-jump-tab="jagged">Open Jaggedness Simulator →</button>
         </article>
       </div>
     </section>
 
+    <!-- Domain Suite Switcher + Custom Use-Case Generator Bar -->
+    <section class="suite-bar" aria-label="Domain examples and custom use-case synthesizer">
+      <div class="suite-bar-head">
+        <div>
+          <span class="meta-label">Active Learning Domain · Propagates Across Every Tab &amp; Diagram</span>
+          <p class="suite-desc" id="activeSuiteDesc">Loading domains…</p>
+        </div>
+        <button type="button" class="btn primary studio-cta" id="openStudioBtn">
+          ✨ Generate for My Use Case
+        </button>
+      </div>
+      <div class="suite-chips" id="suiteChips" role="group" aria-label="Choose a learning domain"></div>
+    </section>
+
     <section id="lab">
-      <div class="tabs" role="tablist">
-        <button class="tab active" data-tab="hidden" type="button">What people miss</button>
-        <button class="tab" data-tab="play" type="button">Playground</button>
-        <button class="tab" data-tab="cost" type="button">Cost lab</button>
-        <button class="tab" data-tab="patterns" type="button">Patterns</button>
-        <button class="tab" data-tab="jagged" type="button">Jaggedness</button>
-        <button class="tab" data-tab="scenarios" type="button">Scenarios</button>
-        <button class="tab" data-tab="live" type="button">Live judge</button>
-        <button class="tab" data-tab="card" type="button">Model card</button>
-      </div>
-
-      <div id="tab-hidden" class="tab-panel active panel">
-        <h2>What people miss</h2>
-        <p class="lede" id="hiddenSub">Operator-level details from official docs — not the homepage chart.</p>
-        <div id="hiddenRoot" class="scenario-list">Loading…</div>
-        <p class="footnote" id="hiddenNote"></p>
-      </div>
-
-      <div id="tab-play" class="tab-panel panel">
-        <h2>Primitives playground</h2>
-        <p class="lede">
-          One state, three question types, then a policy in <em>your</em> code.
-          Offline fixtures work with no key.
-        </p>
-        <div class="chips" id="presetChips"></div>
-        <div class="cost-grid" style="margin-top:1rem">
-          <div class="play-form">
-            <label>State
-              <textarea id="playState"></textarea>
-            </label>
-            <div class="composer-row">
-              <button class="btn primary" id="playBtn" type="button">Judge (offline fixture)</button>
-            </div>
-            <p class="footnote">Live calls live on the Live judge tab so this one stays key-free.</p>
-          </div>
-          <div class="side-card" id="playMeta">
-            <h4>This request</h4>
-            <p>Choice <code>department</code> · Score <code>frustration</code> · Noul <code>is_urgent</code>, evaluated in parallel.</p>
-          </div>
+      <div class="tabs-shell">
+        <div class="tabs-scroller" id="labTablist" role="tablist" aria-label="Interactive Jev lessons">
+          <button class="tab" id="tab-btn-primitives" role="tab" type="button" aria-selected="true" tabindex="0" data-tab="primitives">Primitives &amp; Skills</button>
+          <button class="tab" id="tab-btn-play" role="tab" type="button" aria-selected="false" tabindex="-1" data-tab="play">Playground</button>
+          <button class="tab" id="tab-btn-cost" role="tab" type="button" aria-selected="false" tabindex="-1" data-tab="cost">Cost lab</button>
+          <button class="tab" id="tab-btn-patterns" role="tab" type="button" aria-selected="false" tabindex="-1" data-tab="patterns">Patterns (6)</button>
+          <button class="tab" id="tab-btn-jagged" role="tab" type="button" aria-selected="false" tabindex="-1" data-tab="jagged">Jaggedness</button>
+          <button class="tab" id="tab-btn-scenarios" role="tab" type="button" aria-selected="false" tabindex="-1" data-tab="scenarios">Scenarios</button>
+          <button class="tab" id="tab-btn-live" role="tab" type="button" aria-selected="false" tabindex="-1" data-tab="live">Live judge</button>
+          <button class="tab" id="tab-btn-hidden" role="tab" type="button" aria-selected="false" tabindex="-1" data-tab="hidden">What people miss</button>
+          <button class="tab" id="tab-btn-card" role="tab" type="button" aria-selected="false" tabindex="-1" data-tab="card">Model card</button>
         </div>
-        <div id="playAnswers"></div>
-        <div id="playPolicy"></div>
       </div>
 
-      <div id="tab-cost" class="tab-panel panel">
-        <h2>Cost lab</h2>
-        <p class="lede">
-          Jev bills <strong>input only</strong> at $0.042 / MTok. Output is free.
-          Batching questions over one state is the whole cost story.
-        </p>
-        <div class="cost-grid">
-          <div class="cost-form">
-            <label>Input tokens <input type="number" id="cIn" value="320" min="0" step="10" /></label>
-            <label>Output tokens (free) <input type="number" id="cOut" value="48" min="0" step="1" /></label>
-            <label>Questions in this call <input type="number" id="cQ" value="3" min="1" /></label>
-            <div class="composer-row">
-              <button class="btn primary" id="costBtn" type="button">Estimate</button>
-              <button class="btn ghost" id="costFanout" type="button">13-question fan-out</button>
-            </div>
+      <div id="tab-primitives" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-primitives">
+        <div class="panel-surface">
+          <div id="primitivesRoot">Loading interactive primitives…</div>
+        </div>
+      </div>
+
+      <div id="tab-play" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-play" hidden="until-found">
+        <div class="panel-surface">
+          <div id="playgroundRoot">Loading playground…</div>
+        </div>
+      </div>
+
+      <div id="tab-cost" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-cost" hidden="until-found">
+        <div class="panel-surface">
+          <div id="costLabRoot">Loading cost simulator…</div>
+        </div>
+      </div>
+
+      <div id="tab-patterns" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-patterns" hidden="until-found">
+        <div class="panel-surface">
+          <div id="patternsStudioRoot">Loading 6 interactive patterns…</div>
+        </div>
+      </div>
+
+      <div id="tab-jagged" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-jagged" hidden="until-found">
+        <div class="panel-surface">
+          <div id="jaggedLabRoot">Loading jaggedness simulator…</div>
+        </div>
+      </div>
+
+      <div id="tab-scenarios" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-scenarios" hidden="until-found">
+        <div class="panel-surface">
+          <div id="scenariosLabRoot">Loading step-through pipelines…</div>
+        </div>
+      </div>
+
+      <div id="tab-live" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-live" hidden="until-found">
+        <div class="panel-surface">
+          <div id="liveWorkbenchRoot">Loading live workbench…</div>
+        </div>
+      </div>
+
+      <div id="tab-hidden" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-hidden" hidden="until-found">
+        <div class="panel-surface">
+          <h2>What people miss</h2>
+          <p class="lede compact" id="hiddenSub">Operator-level details from official docs — not the homepage chart.</p>
+          <div id="hiddenRoot" class="scenario-list" style="margin-block-start:0.85rem">Loading…</div>
+          <p class="footnote" id="hiddenNote"></p>
+        </div>
+      </div>
+
+      <div id="tab-card" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-card" hidden="until-found">
+        <div class="panel-surface">
+          <h2>Model card · Jev 1.14 vs Jev 1.13</h2>
+          <p class="lede compact">Grounded in live <code>docs.typesafe.ai/models</code> and <code>docs.typesafe.ai/primitives/box</code>.</p>
+          <div class="table-wrap" id="versionCompareWrap" style="margin-block-end:1rem"></div>
+          <div class="table-wrap">
+            <table class="card" id="cardTable">
+              <tbody><tr><td colspan="2">Loading…</td></tr></tbody>
+            </table>
           </div>
-          <div class="side-card" id="costResult">
-            <h4>Result</h4>
-            <p style="margin:0">Adjust inputs and estimate.</p>
-          </div>
+          <div class="pill-grid" id="gotchaGrid" style="margin-block-start:1rem"></div>
+          <p class="footnote" id="cardDisclaimer"></p>
         </div>
-        <div class="side-card" id="fanoutResult" style="margin-top:1rem;display:none"></div>
-        <p class="footnote">Source: <a href="https://docs.typesafe.ai/models" target="_blank" rel="noopener">docs.typesafe.ai/models</a>. LLM stand-in is illustrative $2 / $6.</p>
-      </div>
-
-      <div id="tab-patterns" class="tab-panel panel">
-        <h2>Patterns</h2>
-        <p class="lede">Four ways to compose System One into software. Code still owns the graph.</p>
-        <div id="patternRoot" class="pill-grid">Loading…</div>
-      </div>
-
-      <div id="tab-jagged" class="tab-panel panel">
-        <h2>Jaggedness</h2>
-        <p class="lede">Jev 1.13 is fast and calibrated. It is also literal, and it cannot count. Official failure modes:</p>
-        <div id="jaggedRoot" class="scenario-list">Loading…</div>
-        <p class="footnote">Source: <a href="https://docs.typesafe.ai/model-jaggedness/jev-1.13" target="_blank" rel="noopener">Jev 1.13 jaggedness</a>.</p>
-      </div>
-
-      <div id="tab-scenarios" class="tab-panel panel">
-        <h2>Where Jev belongs</h2>
-        <p class="lede">Decision paths. Generation still needs a chat/coding model.</p>
-        <div id="scenarioRoot" class="scenario-list">Loading…</div>
-      </div>
-
-      <div id="tab-live" class="tab-panel panel">
-        <h2>Live judge</h2>
-        <p class="lede">
-          Optional. <code>POST /api/alpha/decisions</code> with the same three questions.
-          Set <code>OPENROUTER_API_KEY</code> to use Jev through OpenRouter. The key never appears in the UI.
-        </p>
-        <label>State
-          <textarea id="liveState">Hi, I've been trying to connect my Stripe account for 3 days and it keeps failing. I'm losing sales. Please help ASAP.</textarea>
-        </label>
-        <div class="composer-row" style="margin-top:0.65rem">
-          <button class="btn primary" id="liveBtn" type="button">Call Jev</button>
-          <button class="btn ghost" id="liveClear" type="button">Clear</button>
-        </div>
-        <div class="err" id="liveErr" hidden></div>
-        <div id="liveAnswers"></div>
-        <div id="livePolicy"></div>
-      </div>
-
-      <div id="tab-card" class="tab-panel panel">
-        <h2>Model card</h2>
-        <div class="table-wrap">
-          <table class="card" id="cardTable">
-            <tbody><tr><td colspan="2">Loading…</td></tr></tbody>
-          </table>
-        </div>
-        <div class="pill-grid" id="gotchaGrid" style="margin-top:1rem"></div>
-        <p class="footnote" id="cardDisclaimer"></p>
       </div>
     </section>
   </main>
 
+  <!-- Native Modal Dialog for Opt-In LLM Custom Use-Case Suite Synthesis -->
+  <dialog id="useCaseDialog" class="studio-dialog" aria-labelledby="studioDialogTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <div>
+          <span class="pill-tag gold">Add-On · Live OpenRouter Synthesis (Inference Bill Shown Below)</span>
+          <h2 id="studioDialogTitle">Propagate Every Visualization to Your Use Case</h2>
+        </div>
+        <button type="button" class="icon-close" id="closeStudioBtn" aria-label="Close studio">×</button>
+      </div>
+
+      <p class="lede compact">
+        Describe your real product or workflow. An LLM will synthesize a complete custom curriculum —
+        <strong>4 primitives (including Box)</strong>, <strong>3 playground scenarios</strong>, <strong>all 6 patterns</strong>,
+        <strong>jaggedness traps</strong>, <strong>cost economics</strong>, and a <strong>5-stage pipeline</strong> — ready to click, play, and test live!
+      </p>
+
+      <div class="status-banner" id="genStatusBanner" hidden></div>
+
+      <form id="genForm" class="studio-form">
+        <div class="chips-bar">
+          <span class="mini-k">Quick starter ideas:</span>
+          <div class="chips" id="genStarterChips"></div>
+        </div>
+
+        <label class="field-lbl" for="genUseCase">What is your use case? (be concrete about inputs, decisions, and risks)</label>
+        <textarea id="genUseCase" rows="3" placeholder="e.g. Screen inbound enterprise vendor contracts for risky indemnity clauses, route to legal vs procurement, score risk severity, and box signature blocks on scanned PDFs." required></textarea>
+
+        <div class="form-row-3">
+          <div>
+            <label class="field-lbl" for="genIndustry">Industry / Team</label>
+            <input type="text" id="genIndustry" placeholder="e.g. LegalTech, FinTech, Health" />
+          </div>
+          <div>
+            <label class="field-lbl" for="genVolume">Est. Daily Volume</label>
+            <input type="number" id="genVolume" value="25000" min="100" max="10000000" step="500" />
+          </div>
+          <div>
+            <label class="field-lbl" for="genRisk">Stakes / Risk Level</label>
+            <select id="genRisk">
+              <option value="low">Low (recoverable UX)</option>
+              <option value="medium" selected>Medium (SLA / ops impact)</option>
+              <option value="high">High (money / safety / legal)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div>
+            <label class="field-lbl" for="genModelSelect">OpenRouter Generator LLM</label>
+            <select id="genModelSelect"></select>
+          </div>
+          <label class="check-card" for="genVerifyJev">
+            <input type="checkbox" id="genVerifyJev" checked />
+            <span>
+              <strong>Calibrate playground on live Jev 1.14</strong>
+              <span class="muted-xs">Runs 3 real OpenRouter Decisions calls (~$0.00007 total) to verify probabilities!</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="bill-box" id="genBillPreview">Calculating pre-flight bill…</div>
+
+        <div class="err" id="genErr" hidden></div>
+
+        <div class="dialog-foot">
+          <label class="btn ghost btn-sm file-btn">
+            Import Saved JSON
+            <input type="file" id="importSuiteFile" accept="application/json" hidden />
+          </label>
+          <button type="submit" class="btn primary" id="genSubmitBtn">
+            Synthesize Suite (Uses OpenRouter Credits)
+          </button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
   <footer class="site">
-    Unofficial showcase · Specs from TypeSafe docs · not affiliated with TypeSafe AI ·
+    Unofficial interactive showcase · Specs grounded in live TypeSafe docs (Jev 1.14) · not affiliated with TypeSafe AI ·
     <a href="/home">Smart home demo</a> ·
-    <a href="https://github.com/cobusgreyling/Jev">GitHub</a>
+    <a href="https://docs.typesafe.ai/" target="_blank" rel="noopener">docs.typesafe.ai</a>
   </footer>
 
-  <script src="/static/app.js"></script>
+  <script type="module" src="/static/app.js"></script>
 </body>
 </html>
