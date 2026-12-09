@@ -6,8 +6,8 @@
 
 <p align="center">
   <strong>Unofficial operator-level companion for TypeSafe Jev</strong><br/>
-  Choice · Score · Noul · parallel fan-out · confidence as a second axis<br/>
-  Jev 1.13 · released <strong>15 September 2026</strong>
+  Choice · Score · Noul · experimental Box · fan-out · confidence gates<br/>
+  Includes the Decision Atelier learning lab
 </p>
 
 <p align="center">
@@ -26,8 +26,8 @@ Most posts stop at **“fast structured output.”** This repo surfaces the **do
 | Under-known fact | Why it matters |
 |------------------|----------------|
 | **Not a chatbot** | No prose, code, or explanations. Pair with a generative model. |
-| **Three primitives** | Choice / Score / Noul. Question IDs are not sent to the model. |
-| **Fan-out** | Many questions, one state, one call. ~12× cheaper than serial. |
+| **Four documented primitives** | Choice / Score / Noul / experimental Box in Jev 1.14. This showcase’s live OpenRouter adapter is text-only. |
+| **Fan-out** | Many independent questions, one state, one call. Savings depend on repeated state versus question tokens. |
 | **$0.042 / MTok, output free** | Optimize question design, not completion length. |
 | **Noul has no `confidence`** | Do not copy a Noul threshold onto a Choice. |
 | **No fine-tune** | Shape answers via `state` + `instructions` + `criteria`. |
@@ -49,14 +49,30 @@ Full write-up: **[docs/WHAT-PEOPLE-MISS.md](docs/WHAT-PEOPLE-MISS.md)** · inter
 | **Class** | System One (not a chat LLM) |
 | **Endpoint** | `POST /api/alpha/decisions` |
 | **Context** | 64k / request; 32k for state + longest question |
-| **Input** | Text / JSON. No image, audio, or video |
-| **Output** | Choice · Score · Noul (+ probabilities) |
+| **Adapter input** | Text / JSON. TypeSafe’s direct API documents experimental images; this adapter does not exercise that route. |
+| **Adapter output** | Choice · Score · Noul (+ probabilities); Box is simulated in the lesson lab. |
 | **Pricing** | **$0.042 / MTok input · output free** |
 | **Latency** | 70–500 ms (vendor) |
 | **Training** | RLCD — Reinforcement Learning for Calibrated Decisions |
-| **Released** | 15 September 2026 |
+| **Release lineage** | Jev 1.13: 15 September 2026; Jev 1.14: 14 October 2026 ([TypeSafe models](https://docs.typesafe.ai/models)). |
 
 ---
+
+## Decision Atelier
+
+Open **http://127.0.0.1:7872/learn** after starting the app. Each of the ten lessons asks for a prediction, then shows the source-to-question trace and what the code does with the signal. Play either fictional fixture, vary thresholds or workflow costs, inspect a Box overlay, and compare the model’s judgment with deterministic policy. Lesson progress is stored in the browser. No account or inference call is needed.
+
+The [primitives](https://docs.typesafe.ai/primitives) are answer shapes. Fan-out and confidence gates are patterns. The four repo agent skills are packaged instructions. See the official [payload examples](https://docs.typesafe.ai/primitives) and [Box caveats](https://docs.typesafe.ai/primitives/box). Model permission, adapter support, and score reliability are separate questions.
+
+### Optional one-call custom pack
+
+The Workshop generates ten fictional examples from a short use case using your configured OpenAI model. The app renders **data**, never model-supplied HTML or code. The model’s generated answer key is not an independently verified ground truth. Playing the generated examples requires no further inference.
+
+1. Copy **only the values you need** from `.env.example` into the ignored `.env`. Enable `JEV_LESSON_BUILDER_ENABLED`, configure `JEV_LESSON_BUILDER_OPENAI_API_KEY`, and choose `JEV_LESSON_BUILDER_MODEL` that supports strict structured output. Restart.
+2. Leave this loopback-only unless running a private HTTPS deployment. Remote private use also requires `JEV_LESSON_BUILDER_ACCESS_TOKEN` (at least 32 random bytes). The token is entered in the browser when needed and not saved there. Do not enable paid authoring on a public proxy.
+3. Describe a **fictional** workflow, verify the displayed provider/model, and approve a billable request. Max 3,600 output tokens, one in-flight generation, six attempts per rolling hour **per server worker**; use provider-side project limits for a hard spending cap. A failed upstream call can still incur costs. The app never retries automatically.
+
+The separate legacy Live Judge continues to use an OpenRouter key and real Jev responses. The curriculum’s gauges, timings, and coordinates are deliberately illustrative.
 
 ## 30-second start
 
@@ -71,10 +87,11 @@ python app.py
 
 `requirements.txt` is the unpinned floor. `requirements.lock` is what this install, Docker, and CI use.
 
-The same server hosts two pages on port 7872.
+The same server hosts these pages on port 7872.
 
 | Page | Route | Address |
 | --- | --- | --- |
+| Decision Atelier | `/learn` | [http://127.0.0.1:7872/learn](http://127.0.0.1:7872/learn) |
 | Operator lab | `/` | [http://127.0.0.1:7872/](http://127.0.0.1:7872/) |
 | Smart Home demo | `/home` | [http://127.0.0.1:7872/home](http://127.0.0.1:7872/home) |
 

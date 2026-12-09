@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Predict, play and inspect how decision models answer focused questions.">
+<title>Decision Atelier | Jev Learning Lab</title>
+<link rel="stylesheet" href="/static/lesson.css">
+<script type="module" src="/static/lesson.js"></script>
+</head>
+<body>
+<a class="skip" href="#lesson">Skip to lesson</a>
+<header class="mast">
+ <a href="/learn" class="brand"><b>J<span>·</span></b> DECISION ATELIER</a>
+ <nav aria-label="Related demos"><a href="/">Operator console ↗</a><a href="/home">Smart home ↗</a></nav>
+</header>
+<main class="frame">
+ <section class="intro" aria-labelledby="intro-title">
+  <div class="intro-copy"><p class="eyebrow"><span class="dot"></span> FIELD NOTES · SYSTEM ONE</p>
+  <h1 id="intro-title">Ask less.<br><em>See more.</em></h1>
+  <p>Decision models don’t write the answer. They give your code a signal. Predict what comes back, then move a control and see where the workflow changes.</p>
+  <a class="button primary" href="#lesson">Start experimenting <span aria-hidden="true">↓</span></a></div>
+  <div class="schematic" aria-hidden="true">
+   <div class="schematic-top"><span>FIG 01. SIGNAL PATH</span><span>NO LIVE INFERENCE</span></div>
+   <div class="beam"><span>01</span><b>STATE</b><small>one shared source</small></div>
+   <div class="riser"></div><div class="beam middle"><span>02</span><b>QUESTIONS</b><small>one judgement each</small></div>
+   <div class="riser"></div><div class="beam final"><span>03</span><b>CODE ACTS</b><small>or sends to review</small></div>
+  </div>
+ </section>
+ <section class="distinction" aria-label="Three different ideas">
+  <div><b>01 · Primitive</b><p>Shape of an answer: Noul, Choice, Score or Box.</p></div>
+  <div><b>02 · Pattern</b><p>How you combine answers: fan-out, gates and routes.</p></div>
+  <div><b>03 · Skill</b><p>Instructions packaged for agents. The four skill names are not four answer types.</p></div>
+ </section>
+ <details class="field-guide">
+  <summary>Field guide: three became four, and the skills aren’t primitives</summary>
+  <div class="guide-flow">
+   <div class="node"><b>JEV 1.13</b><span>Noul · Choice · Score</span><small>Binary probability, closed choice, and an ordered scale.</small></div>
+   <div class="node"><b>JEV 1.14</b><span>Same three + Box</span><small>Box adds a region in an image. TypeSafe describes it as experimental.</small></div>
+   <div class="node"><b>THIS FORK</b><span>3 live text types · 4 simulated</span><small>The OpenRouter demo is text-only. The Box lesson is a visual mock-up.</small></div>
+  </div>
+  <p class="lab-note">The repo’s four skills are for agents. Each teaches how to use an interface or wire a pattern.</p>
+  <ul class="skill-grid">
+   <li><a href="/learn?lesson=noul#lesson">jev</a><span>Ask a narrow question.</span></li>
+   <li><a href="/learn?lesson=fanout#lesson">jev-fanout</a><span>Share one state.</span></li>
+   <li><a href="/learn?lesson=guardrail#lesson">jev-guardrail</a><span>Screen and escalate.</span></li>
+   <li><a href="/learn?lesson=route#lesson">jev-route</a><span>Pass the label to a handler.</span></li>
+  </ul>
+  <a href="https://docs.typesafe.ai/models" target="_blank" rel="noopener noreferrer">Official model comparison ↗</a>
+ </details>
+ <section class="workbench" aria-label="Interactive curriculum">
+   <aside class="rail">
+    <p class="eyebrow">THE CURRICULUM</p>
+    <div class="progress"><span id="progress-text">0 of 10 tried</span><progress id="progress" value="0" max="10" aria-label="Lessons attempted"></progress></div>
+    <nav id="lessons" aria-label="Lessons"></nav>
+    <a class="custom-link" href="#custom">＋ Your own scenario</a>
+   </aside>
+   <div class="stations" id="lesson">
+    <article class="lesson-card" aria-labelledby="lesson-title">
+     <div class="lesson-top"><p id="kicker" class="eyebrow"></p><span class="chip" id="mode">FIXTURE · FREE</span></div>
+     <h2 id="lesson-title" tabindex="-1">Decision lessons</h2><p id="summary" class="takeaway"></p>
+     <div id="examples" class="examples" role="group" aria-label="Examples"></div>
+     <div class="stage">
+      <div class="brief"><p class="eyebrow">01 / STATE</p><h3 id="case-title"></h3><blockquote id="state"></blockquote></div>
+      <div class="predict"><p class="eyebrow">02 / PREDICT</p><h3 id="question"></h3>
+       <div id="choices" class="choices" role="group" aria-labelledby="question"></div>
+       <p class="choice-hint" id="choice-hint">Pick an answer to reveal the trace.</p>
+      </div>
+     </div>
+     <div class="feedback" id="feedback" role="status" hidden></div>
+     <div class="trace-panel" id="trace" hidden>
+      <p class="eyebrow">03 / INSPECT &amp; EXPERIMENT</p>
+      <div id="visual" class="visual"></div>
+     </div>
+     <div class="lesson-footer"><a id="source" target="_blank" rel="noopener noreferrer" href="https://docs.typesafe.ai/">Source documentation ↗</a><button class="button subtle" id="next" type="button">Next lesson →</button></div>
+    </article>
+    <article class="custom lesson-card" id="custom">
+     <div class="lesson-top"><p class="eyebrow">OPTIONAL / WORKSHOP</p><span class="chip advanced">PAID GENERATION</span></div>
+     <h2>Bring a use case.</h2>
+     <p class="takeaway">Describe a fictional workflow. One text-model call builds a pack of ten playable examples. Playing that pack is free; the answers and visuals are illustrative, not live Jev measurements.</p>
+     <form id="custom-form">
+      <label for="use-case">Use case <span>(no private or client data)</span></label>
+      <textarea id="use-case" rows="3" minlength="12" maxlength="600" required placeholder="Triage a fictional inbox of project notes into tasks, references and material that needs review."></textarea>
+      <div id="access" hidden><label for="token">Workshop access token</label><input id="token" type="password" autocomplete="off"></div>
+      <label class="consent"><input type="checkbox" id="consent" required> <span>Send this description to the configured model. This one request may be billed.</span></label>
+      <button type="submit" id="generate" class="button primary" disabled>Generate lesson pack</button>
+      <p id="builder-status" role="status">Checking workshop availability…</p>
+     </form>
+    </article>
+   </div>
+ </section>
+</main>
+<footer class="frame foot"><span>Unofficial community project. Not affiliated with TypeSafe.</span><a href="https://docs.typesafe.ai/primitives">TypeSafe primitives ↗</a><a href="https://github.com/Mindrocket42/fork-Jev">Fork ↗</a></footer>
+</body>
+</html>

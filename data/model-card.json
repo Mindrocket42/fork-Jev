@@ -1,19 +1,30 @@
 {
   "name": "Jev",
-  "model_id": "jev-1.13.0",
+  "model_id": "typesafe/jev-1.14 (OpenRouter text adapter)",
   "alias": "jev-latest",
   "preview_alias": "jev-preview",
   "org": "TypeSafe AI",
   "class": "System One",
-  "released": "2026-09-15",
+  "released": "2026-10-14 (Jev 1.14)",
   "tagline": "Frontier-intelligence function call: unstructured state in, typed probabilistic decisions out",
   "context_window": 64000,
   "state_plus_longest_question": 32000,
   "knowledge": "Common-sense judgment; not a knowledge-cutoff chat model",
   "modalities": {
-    "input": ["text", "json object", "json array"],
-    "output": ["typed Choice", "typed Score", "typed Noul"],
-    "not_supported": ["image", "audio", "video", "generated prose"]
+    "input": [
+      "text",
+      "json object",
+      "json array"
+    ],
+    "output": [
+      "typed Choice",
+      "typed Score",
+      "typed Noul"
+    ],
+    "not_supported": [
+      "this adapter: image and Box",
+      "generated prose"
+    ]
   },
   "pricing": {
     "input_per_mtok_usd": 0.042,
@@ -22,18 +33,23 @@
     "note": "Charged per input token. Output tokens are free."
   },
   "rate_limits": {
-    "tokens_per_second": 250000,
-    "requests_per_minute": 1200,
-    "note": "Limits can change without notice during early access."
+    "note": "Organization and route-specific; verify current provider limits."
   },
-  "latency_ms": { "typical_low": 70, "typical_high": 500 },
+  "latency_ms": {
+    "typical_low": 70,
+    "typical_high": 500
+  },
   "training": {
     "method": "RLCD — Reinforcement Learning for Calibrated Decisions",
     "fine_tune": false,
     "customer_data": false,
     "note": "Same weights for every account. Shape answers via state, instructions, and criteria."
   },
-  "primitives": ["choice", "score", "noul"],
+  "primitives": [
+    "choice",
+    "score",
+    "noul"
+  ],
   "choice_cardinality_max": 255,
   "language": {
     "primary": "English",
@@ -47,16 +63,35 @@
     "Do not count, do arithmetic, or compare dates in the model — keep that in code",
     "Accuracy falls as unrelated state grows (context rot)",
     "Cannot LoRA / fine-tune; customize through the request",
-    "Pin jev-1.13.0 if you have tuned thresholds against that version"
+    "Pin and re-evaluate a model and provider before reusing tested thresholds.",
+    "Box and image input are experimental on the direct TypeSafe API; Box requires Jev 1.14. This app simulates Box."
   ],
   "endpoint": "POST https://openrouter.ai/api/alpha/decisions",
-  "sdks": ["typesafe-sdk (Python)", "@typesafe-ai/sdk (JavaScript)"],
+  "sdks": [
+    "typesafe-sdk (Python)",
+    "@typesafe-ai/sdk (JavaScript)"
+  ],
   "where_it_runs": [
-    {"name": "TypeSafe API", "url": "https://console.typesafe.ai"},
-    {"name": "Playground", "url": "https://console.typesafe.ai/playground"},
-    {"name": "Python SDK", "url": "https://github.com/typesafe-ai/typesafe-sdk-python"},
-    {"name": "Agent skill", "url": "https://github.com/typesafe-ai/skills"},
-    {"name": "Pydantic AI", "url": "https://ai.pydantic.dev/api/models/typesafe/"}
+    {
+      "name": "TypeSafe API",
+      "url": "https://console.typesafe.ai"
+    },
+    {
+      "name": "Playground",
+      "url": "https://console.typesafe.ai/playground"
+    },
+    {
+      "name": "Python SDK",
+      "url": "https://github.com/typesafe-ai/typesafe-sdk-python"
+    },
+    {
+      "name": "Agent skill",
+      "url": "https://github.com/typesafe-ai/skills"
+    },
+    {
+      "name": "Pydantic AI",
+      "url": "https://ai.pydantic.dev/api/models/typesafe/"
+    }
   ],
   "links": {
     "announcement": "https://typesafe.ai/blog/introducing-system-one-models-and-jev",
@@ -67,5 +102,5 @@
     "evals": "https://evals.typesafe.ai/",
     "jaggedness": "https://docs.typesafe.ai/model-jaggedness/jev-1.13"
   },
-  "disclaimer": "Unofficial community showcase. Specs from TypeSafe docs and the 15 Sep 2026 announcement. Not affiliated with TypeSafe AI."
+  "disclaimer": "Unofficial community showcase. Pricing and latency rows are illustrative examples, not current route quotes or guarantees. Current capabilities: docs.typesafe.ai/models."
 }

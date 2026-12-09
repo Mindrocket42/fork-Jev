@@ -19,6 +19,18 @@ def test_health_does_not_leak_key():
     assert data["features"]["playground"] is True
 
 
+def test_learning_lab_and_disabled_workshop(monkeypatch):
+    monkeypatch.delenv("JEV_LESSON_BUILDER_ENABLED", raising=False)
+    with TestClient(app) as client:
+        assert "/learn" in client.get("/").text
+        lab = client.get("/learn")
+        assert lab.status_code == 200
+        assert "Decision Atelier" in lab.text
+        for asset in ("lesson.js", "lesson-bank.js", "lesson.css"):
+            assert client.get(f"/static/{asset}").status_code == 200
+        assert client.get("/api/lesson-builder/status").json()["enabled"] is False
+
+
 def test_offline_fixture_and_policy():
     with TestClient(app) as client:
         r = client.get("/api/fixtures/stripe-outage")

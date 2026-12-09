@@ -4,29 +4,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Jev Showcase — TypeSafe System One, not chat</title>
-  <meta name="description" content="Unofficial TypeSafe Jev lab: Choice, Score, and Noul over the same state. Calibrated probabilities, confidence-gated routing, and what launch posts skip." />
+  <meta name="description" content="Unofficial TypeSafe Jev lab: learn the four typed primitives, fan-out, confidence gates, and where to use deterministic code." />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
   <header class="hero">
     <img src="/static/header.jpg" alt="Jev — a crystalline decision engine emitting parallel judgment beams" class="banner" onerror="this.style.display='none'" />
     <div class="hero-copy">
-      <p class="eyebrow">TypeSafe AI · Jev 1.13 · Unofficial showcase</p>
+      <p class="eyebrow">TypeSafe AI · System One · Unofficial showcase</p>
       <h1>Jev</h1>
       <p class="sub">
         A <strong>System One</strong> model: unstructured state in, typed probabilistic
         decisions out. Not a chatbot. This lab surfaces the operator layer —
-        <strong>three primitives</strong>, <strong>parallel fan-out</strong>,
+        <strong>typed primitives</strong>, <strong>parallel fan-out</strong>,
         <strong>confidence as a second axis</strong>.
       </p>
       <div class="badges">
-        <span class="badge">Choice · Score · Noul</span>
-        <span class="badge">$0.042 / MTok · output free</span>
-        <span class="badge">70–500 ms</span>
+        <span class="badge">Choice · Score · Noul · Box (experimental)</span>
+        <span class="badge">Free fixture lessons · no key</span>
         <span class="badge" id="liveBadge">checking…</span>
       </div>
       <div class="hero-links">
-        <a class="btn primary" href="/home">Smart home demo</a>
+        <a class="btn primary" href="/learn">Start the interactive lessons ↗</a>
+        <a class="btn ghost" href="/home">Smart home demo</a>
         <a class="btn ghost" href="#lab">Operator lab</a>
         <a class="btn ghost" href="https://typesafe.ai/blog/introducing-system-one-models-and-jev" target="_blank" rel="noopener">Announcement</a>
         <a class="btn ghost" href="https://docs.typesafe.ai/" target="_blank" rel="noopener">Docs</a>
@@ -38,16 +38,16 @@
   <main>
     <section class="strip" aria-label="At a glance">
       <div class="stat">
-        <div class="stat-n">3</div>
-        <div class="stat-l">primitives, not tokens</div>
+        <div class="stat-n">4</div>
+        <div class="stat-l">documented primitives in Jev 1.14</div>
       </div>
       <div class="stat">
-        <div class="stat-n">0%</div>
-        <div class="stat-l">schema errors (by construction)</div>
+        <div class="stat-n">typed</div>
+        <div class="stat-l">answer shape, not a correctness guarantee</div>
       </div>
       <div class="stat">
-        <div class="stat-n">~12×</div>
-        <div class="stat-l">cheaper when you fan out</div>
+        <div class="stat-n">1</div>
+        <div class="stat-l">shared state in a fan-out request</div>
       </div>
       <div class="stat">
         <div class="stat-n">code</div>
@@ -65,18 +65,22 @@
         <article class="pill">
           <h3>Not a chatbot</h3>
           <p>No prose, no code, no explanations. Pair Jev with a generative model when you need language.</p>
+          <a href="/learn?lesson=choice#lesson">Try the typed-choice trap ↗</a>
         </article>
         <article class="pill">
           <h3>Fan out</h3>
-          <p>Ask every question over the same state in one call. Speculative questions are almost free.</p>
+          <p>Independent questions can share one state. They still add input tokens.</p>
+          <a href="/learn?lesson=fanout#lesson">Compare serial and parallel ↗</a>
         </article>
         <article class="pill">
           <h3>Confidence gate</h3>
           <p>The label is what. Confidence is whether to act. Noul has no separate confidence field.</p>
+          <a href="/learn?lesson=gate#lesson">Move a threshold ↗</a>
         </article>
         <article class="pill">
           <h3>Jagged on purpose</h3>
           <p>Literal, not a calculator. Count, dates, and arithmetic stay in code.</p>
+          <a href="/learn?lesson=jagged#lesson">Separate the jobs ↗</a>
         </article>
       </div>
     </section>
@@ -98,14 +102,16 @@
         <p class="lede" id="hiddenSub">Operator-level details from official docs — not the homepage chart.</p>
         <div id="hiddenRoot" class="scenario-list">Loading…</div>
         <p class="footnote" id="hiddenNote"></p>
+        <p><a href="/learn#lesson">Test the distinctions yourself ↗</a></p>
       </div>
 
       <div id="tab-play" class="tab-panel panel">
         <h2>Primitives playground</h2>
         <p class="lede">
-          One state, three question types, then a policy in <em>your</em> code.
+          This fixture exercises the adapter’s three text question types, then applies a policy in <em>your</em> code.
           Offline fixtures work with no key.
         </p>
+        <p><a href="/learn?lesson=box#lesson">Try the fourth primitive, Box, in a visual simulation ↗</a></p>
         <div class="chips" id="presetChips"></div>
         <div class="cost-grid" style="margin-top:1rem">
           <div class="play-form">
@@ -129,9 +135,10 @@
       <div id="tab-cost" class="tab-panel panel">
         <h2>Cost lab</h2>
         <p class="lede">
-          Jev bills <strong>input only</strong> at $0.042 / MTok. Output is free.
-          Batching questions over one state is the whole cost story.
+          This calculator uses an illustrative input-only rate of $0.042 / MTok. Check your live route for actual rates.
+          Batching saves repeating the state; added questions still cost input tokens.
         </p>
+        <p><a href="/learn?lesson=cost#lesson">Pull apart state and question tokens ↗</a></p>
         <div class="cost-grid">
           <div class="cost-form">
             <label>Input tokens <input type="number" id="cIn" value="320" min="0" step="10" /></label>
@@ -153,13 +160,14 @@
 
       <div id="tab-patterns" class="tab-panel panel">
         <h2>Patterns</h2>
-        <p class="lede">Four ways to compose System One into software. Code still owns the graph.</p>
+        <p class="lede">Selected ways to compose System One into software. Code still owns the graph.</p>
+        <p><a href="/learn?lesson=guardrail#lesson">Try the guardrail and routing lessons ↗</a></p>
         <div id="patternRoot" class="pill-grid">Loading…</div>
       </div>
 
       <div id="tab-jagged" class="tab-panel panel">
         <h2>Jaggedness</h2>
-        <p class="lede">Jev 1.13 is fast and calibrated. It is also literal, and it cannot count. Official failure modes:</p>
+        <p class="lede">Archived Jev 1.13 failure modes. Count and compute with code rather than relying on a model judgment.</p>
         <div id="jaggedRoot" class="scenario-list">Loading…</div>
         <p class="footnote">Source: <a href="https://docs.typesafe.ai/model-jaggedness/jev-1.13" target="_blank" rel="noopener">Jev 1.13 jaggedness</a>.</p>
       </div>
@@ -167,6 +175,7 @@
       <div id="tab-scenarios" class="tab-panel panel">
         <h2>Where Jev belongs</h2>
         <p class="lede">Decision paths. Generation still needs a chat/coding model.</p>
+        <p><a href="/learn?lesson=route#lesson">Pick a route and see the handoff ↗</a></p>
         <div id="scenarioRoot" class="scenario-list">Loading…</div>
       </div>
 
@@ -174,8 +183,9 @@
         <h2>Live judge</h2>
         <p class="lede">
           Optional. <code>POST /api/alpha/decisions</code> with the same three questions.
-          Set <code>OPENROUTER_API_KEY</code> to use Jev through OpenRouter. The key never appears in the UI.
+          Set <code>OPENROUTER_API_KEY</code> to use Jev through OpenRouter. Clicking Call Jev sends this text to OpenRouter and may incur a charge. Use fictitious input, not private documents.
         </p>
+        <details><summary>What will be evaluated?</summary><p>One state (the text below); Choice for department, Score for frustration, and Noul for urgency. No Box or image request is sent by this adapter.</p></details>
         <label>State
           <textarea id="liveState">Hi, I've been trying to connect my Stripe account for 3 days and it keeps failing. I'm losing sales. Please help ASAP.</textarea>
         </label>
@@ -190,6 +200,8 @@
 
       <div id="tab-card" class="tab-panel panel">
         <h2>Model card</h2>
+        <p class="lede">The historical 1.13 comparison is in the official docs. The lesson lab distinguishes the documented capabilities from this app’s text adapter.</p>
+        <p><a href="/learn?lesson=box#lesson">See where Box fits ↗</a> · <a href="https://docs.typesafe.ai/models">Official version comparison ↗</a></p>
         <div class="table-wrap">
           <table class="card" id="cardTable">
             <tbody><tr><td colspan="2">Loading…</td></tr></tbody>

@@ -45,6 +45,7 @@ from jev_lab.home import (
     split_request,
     trace_rows,
 )
+from jev_lab.lesson_builder import router as lesson_builder_router
 from jev_lab.policy import ticket_policy
 from jev_lab.redact import redact_string
 
@@ -72,6 +73,7 @@ app = FastAPI(
     version=VERSION,
     lifespan=lifespan,
 )
+app.include_router(lesson_builder_router)
 
 
 def _ensure_header() -> None:
@@ -108,6 +110,7 @@ def health() -> dict[str, Any]:
             "model_card": True,
             "live_judge": bool(load_api_key()),
             "smart_home": True,
+            "lesson_lab": True,
         },
     }
 
@@ -332,6 +335,11 @@ def home_split(req: HomeSplit) -> dict[str, Any]:
 @app.get("/")
 def index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/learn")
+def lesson_lab() -> FileResponse:
+    return FileResponse(STATIC_DIR / "lesson.html")
 
 
 @app.get("/home")

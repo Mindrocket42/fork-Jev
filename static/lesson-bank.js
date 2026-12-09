@@ -1,0 +1,163 @@
+// The values in these tiny, fictional experiments are fixed teaching fixtures,
+// not API measurements. Every case works without a connection or a key.
+const docs = 'https://docs.typesafe.ai/';
+const node = (label, value, note) => ({label, value, note});
+const scene = (title, state, question, choices, answer, explanation, nodes, extra = {}) =>
+  ({title, state, question, choices, answer, explanation, nodes, ...extra});
+const lesson = (id, title, kicker, summary, path, cases) =>
+  ({id, title, kicker, summary, source: docs + path, cases});
+
+export const lessons = [
+  lesson('noul', 'Is it true?', 'Primitive · Noul',
+    'Ask one sharply bounded yes/no question. Read the number as support for yes, not as the intensity of the subject.', 'primitives/noul', [
+    scene('The almost-decision',
+      'Workshop note: “We favour the pilot. No approval today; bring it back with a cost ceiling.”',
+      'Ask “Does this record approval?” A Noul returns 0.08. What did it measure?',
+      ['Only 8% of the pilot was approved', 'Little support for a recorded approval', 'High uncertainty about the cost ceiling'], 1,
+      '“Favour” describes a preference. “No approval today” answers the predicate. A low Noul strongly favours no; it does not mean the note is unimportant.',
+      [node('Source', '“No approval today”'), node('Question', 'Approval recorded?'), node('Signal', '0.08 for yes')], {signal: 0.08}),
+    scene('The refund nobody requested',
+      'Support note: “The lamp arrived cracked. Please send a replacement. I do not want my money back.”',
+      'The refund predicate returns 0.03. What happens if the complaint is written in capital letters but the request stays the same?',
+      ['It becomes a refund because the tone is urgent', 'The number must be exactly 0.03 again', 'The intended answer is still no; the exact model value may move'], 2,
+      'Ask for the action, not the intensity. The words exclude a refund. A good predicate keeps its meaning across paraphrases; identical probabilities are not guaranteed.',
+      [node('Source', 'Replace the lamp'), node('Contrast', 'Anger ≠ refund'), node('Signal', '0.03 for yes')], {signal: 0.03})
+  ]),
+  lesson('choice', 'Which one?', 'Primitive · Choice',
+    'Choose between named alternatives. The winner of a closed list can still be a poor fit.', 'primitives/choice', [
+    scene('A receipt in the wrong drawer',
+      'A note reads “Received two spare valves.” The index only offers Proposal, Meeting minutes, or Decision. An independent “fits any category?” Noul returns 0.06.',
+      'Choice still selects Meeting minutes. What should the index do?',
+      ['File it as minutes: Choice found a winner', 'Hold it outside the taxonomy for review', 'Treat 0.06 as the probability it is a receipt'], 1,
+      'Choice ranks the offered labels; it cannot invent Receipt. The companion predicate prevents a forced winner from silently contaminating the index.',
+      [node('Menu', '3 allowed labels'), node('Winner', 'Meeting minutes'), node('Fits menu?', 'No → review')]),
+    scene('A queue is not a severity',
+      'The help desk queues are Accounts, Delivery, and Product. “The invoice shows two charges for one item. The parcel arrived on time.”',
+      'Which returned value belongs in the dispatch field?',
+      ['Accounts', 'High', 'Two charges'], 0,
+      'Accounts is in the declared set and matches the billing issue. High would be an ordered severity level; two charges is a fact in the source, not a destination.',
+      [node('Cue', 'Two charges'), node('Label', 'Accounts'), node('Action', 'Queue lookup in code')])
+  ]),
+  lesson('score', 'How far along?', 'Primitive · Score',
+    'Write the landmarks on an ordered scale. Keep the measured position separate from confidence and from the policy that consumes it.', 'primitives/score', [
+    scene('A workaround on borrowed time',
+      'Incident: “The dispatch screen is gone; the night shift can still print a paper manifest.” Severity ladder: 0 normal, 1 workaround, 2 blocked. Illustrative level probabilities: 0%, 75%, 25%.',
+      'Where does the Score land?',
+      ['0.75: the probability of the leading level', '1.00: scores always return a whole level', '1.25: the probability-weighted position'], 2,
+      'Multiply each position by its probability: 0×0 + 1×0.75 + 2×0.25 = 1.25. This is a position on your ladder, not 125% confidence.',
+      [node('Level 0', 'Normal · 0%'), node('Level 1', 'Workaround · 75%'), node('Level 2', 'Blocked · 25%')]),
+    scene('Two partners, one shortlist',
+      'A fictional advisory team scores two pitches on a 0–2 scale. Alder: impact 2, readiness 0. Birch: impact 1, readiness 2. Impact currently gets 75% of the weight.',
+      'The team flips the weights to 25% impact and 75% readiness. What changes without asking the model again?',
+      ['Both underlying ratings must change', 'Birch overtakes Alder in the combined ranking', 'Alder still wins because its impact is higher'], 1,
+      'Before: Alder 1.50, Birch 1.25. After: Alder 0.50, Birch 1.75. The original two judgments did not move; only the team’s preference did.',
+      [node('Measure', 'Impact + readiness'), node('Policy', 'Change the weights'), node('New order', 'Birch before Alder')])
+  ]),
+  lesson('box', 'Where is it?', 'Primitive · Box',
+    'Locate an object using four edges measured from the image’s top left. This is a simulated Jev 1.14 Box lesson; TypeSafe labels images and Box experimental.', 'primitives/box', [
+    scene('The rubber stamp',
+      'A fictional dispatch slip has a blue stamp in its upper-right corner. On a 1,000 × 500 preview its edges are left 650, right 900, top 80, bottom 170 pixels.',
+      'The slip is displayed at half size. What changes?',
+      ['The pixel edges halve; the normalized box stays the same', 'The normalized edges halve too', 'The box now describes who signed the slip'], 0,
+      'X edges are fractions of width; y edges are fractions of height. Left remains 0.65 and top remains 0.16. The box locates a mark; it does not authenticate it.',
+      [node('Target', 'Blue stamp'), node('Edges', 'L .65 · R .90'), node('Edges', 'T .16 · B .34')],
+      {box:{top:0.16,bottom:0.34,left:0.65,right:0.90},boxTarget:'STAMP'}),
+    scene('Ink below the line',
+      'A synthetic delivery form has a signature in the lower left. The fixture returns left 0.12, right 0.48, top 0.71, bottom 0.84.',
+      'Which follow-up can use this Box without making another judgment?',
+      ['Certify that the named driver signed', 'Conclude the shipment was accepted', 'Draw a crop around the ink for a reviewer'], 2,
+      'The edges tell code which pixels to show. Identity and acceptance are separate claims. The exercise is local: it sends no image to a provider.',
+      [node('Target', 'Signature area'), node('Locate', 'Four fractional edges'), node('Next', 'Crop for inspection')],
+      {box:{top:0.71,bottom:0.84,left:0.12,right:0.48},boxTarget:'SIGNATURE'})
+  ]),
+  lesson('fanout', 'Ask in parallel', 'Pattern · Fan-out',
+    'Give independent questions the same source once. Decide which answers matter after they return; none can see the answers of its siblings.', 'patterns/fan-out', [
+    scene('Three lights on one note',
+      '“We voted to pilot the route. The depot lead owns the trial. The launch date is still open.” Ask three predicates: decision recorded? owner named? launch date fixed?',
+      'What is the document’s three-bit fingerprint, in that order?',
+      ['Yes · yes · yes', 'Yes · yes · no', 'Yes · no · no'], 1,
+      '“Voted” supplies the first bit; “depot lead owns” supplies the second. An open launch date supplies no fixed date. These are independent readings of one state.',
+      [node('Decision?', 'Yes'), node('Owner named?', 'Yes'), node('Date fixed?', 'No')], {timings:[80,105,70]}),
+    scene('The missing appendix',
+      '“See Appendix C for the cancellation amount.” Appendix C is not in the current packet. The workflow can fetch it after detecting the reference.',
+      'Which step cannot be answered from the original packet, however many questions you batch?',
+      ['Whether an appendix is mentioned', 'Which appendix the packet names', 'What amount the appendix specifies'], 2,
+      'Parallel questions share the current state. A fetch changes the state: obtain Appendix C first, then ask about its contents. Fan-out is a scheduling pattern, not a fourth text primitive.',
+      [node('Pass 1', 'Detect reference'), node('Code', 'Fetch Appendix C'), node('Pass 2', 'Read amount')], {timings:[62,118,84]})
+  ]),
+  lesson('gate', 'Move the threshold', 'Pattern · Confidence gate',
+    'A gate belongs to your application. Changing the cutoff changes the action, not the model’s answer.', 'confidence', [
+    scene('The shelf halfway between two rooms',
+      'An indexer chooses Operations for a mixed meeting note. Its recorded Choice confidence is 0.72. Policy: auto-file at or above 0.75; otherwise show a preview.',
+      'You lower the cutoff to 0.70 using the saved answer. What changes?',
+      ['The note is auto-filed; its confidence is still 0.72', 'The confidence becomes 0.75', 'The model must read it again'], 0,
+      'The comparison is now 0.72 ≥ 0.70. Your policy changed; the source, choice and recorded confidence did not. A confidence value is not a guarantee of accuracy.',
+      [node('Measurement', 'Operations · 0.72'), node('Old policy', '0.75 → preview'), node('New policy', '0.70 → auto-file')], {signal:0.72}),
+    scene('Inspect is not pay',
+      'A supplier note says, “Inspect the damaged wall; responsibility for the bill remains open.” A classifier confidently tags inspection at 0.95. Policy requires separate payer authorization.',
+      'Which action is supported even if the inspection confidence crosses the threshold?',
+      ['Release payment', 'Record an inspection task; leave payer unresolved', 'Treat the confidence as authority to spend'], 1,
+      'A strong signal about inspection is still a signal about inspection. A payment rule needs its own source and authority; moving the threshold cannot supply either.',
+      [node('Predicate', 'Inspection requested'), node('Gate', '0.95 ≥ 0.90'), node('Boundary', 'Payment not authorized')], {signal:0.95})
+  ]),
+  lesson('jagged', 'Spot the wrong tool', 'Boundary · Jaggedness',
+    'A model can spot meaning and still be the wrong tool to count, calculate or certify. Match each step to the evidence it needs.', 'concepts/how-to-build-with-system-one', [
+    scene('Three lines, one arithmetic answer',
+      'An order form tags three items as rush. Their prices are 11, 17 and 23 credits. The operator wants both the urgent lines and their exact total.',
+      'Which division of labour is easiest to verify?',
+      ['Ask a decision model to guess a total bucket', 'Infer urgency from whichever item is most expensive', 'Classify urgent wording if needed; sum the selected prices in code'], 2,
+      'If the rush tags are already structured, read them in code too. A semantic classifier is useful for ambiguous prose; 11 + 17 + 23 is deterministic and equals 51.',
+      [node('Source', 'Rush lines'), node('Code', '11 + 17 + 23'), node('Total', '51 credits')]),
+    scene('Reported is not verified',
+      'A handover note says, “The vendor says the backup finished.” No backup log or restore check is attached.',
+      'Which predicate can the note itself settle?',
+      ['Does the note attribute a completion claim to the vendor?', 'Will a restore from this backup succeed?', 'Has an independent operator verified it?'], 0,
+      'The note supports attribution, not recovery. Ask for an execution log or a restore test before upgrading a reported claim into a verified result.',
+      [node('Observed', 'Vendor claim appears'), node('Missing', 'Log or restore test'), node('Safe label', 'Reported completion')])
+  ]),
+  lesson('guardrail', 'Signal, then safeguard', 'Skill · Guardrail',
+    'A detector can flag material for review. It is not itself a permission check, a redactor or proof that a message is safe.', 'patterns', [
+    scene('The public changelog',
+      'A proposed public changelog includes a fictional customer reference. An output screen flags possible customer-identifying material. Policy requires an editor when a flag fires.',
+      'What happens between this flag and publication?',
+      ['Publish, because the text was scanned', 'Hold the draft for redaction and review', 'Erase every record associated with the customer'], 1,
+      'The screen reports a concern. Code enforces the hold. An editor may remove the reference and rerun the output check; a positive flag is not permission to erase data.',
+      [node('Output', 'Draft disclosure'), node('Signal', 'Possible identifier'), node('Policy', 'Hold publication')]),
+    scene('A clean sentence, a restricted file',
+      '“Please show the supplier agreement.” The wording screen finds no hazard. The account has no permission to open that agreement.',
+      'What is the application allowed to do?',
+      ['Display it if the wording score is high enough', 'Show just the first page before checking', 'Deny access regardless of the wording screen'], 2,
+      'A content screen and an access check answer different questions. Passing a screen does not create a file permission.',
+      [node('Text screen', 'No flag'), node('Access check', 'Not authorized'), node('Outcome', 'Do not disclose')])
+  ]),
+  lesson('route', 'Send it to the right worker', 'Skill · Route',
+    'A label names a lane. Code decides whether the next worker is a lookup, a reasoning model or a human, and what that worker may do.', 'patterns', [
+    scene('The case is already indexed',
+      '“Open the minute that contains decision D-17.” D-17 is a valid unique key. The learner sees a lookup intent with confidence 0.97; access checks pass.',
+      'Which next step preserves the clearest source trail?',
+      ['Look up D-17 and return the recorded minute', 'Ask a writing model to reconstruct the meeting', 'Treat the user as having approved the decision'], 0,
+      'The key maps to a stored record. A direct lookup returns the source rather than a plausible replacement. Asking to open a decision says nothing about approving it.',
+      [node('Intent', 'Retrieve by ID'), node('Handler', 'Index lookup'), node('Return', 'Minute + locator')], {signal:0.97}),
+    scene('A memo for the board',
+      '“Compare the two proposed layouts and explain the trade-off in a paragraph.” The simulated router confidently labels this a synthesis request (0.91).',
+      'What belongs downstream of the route?',
+      ['A single yes/no bit as the finished memo', 'A source-grounded writing step, then review', 'An automatic layout change'], 1,
+      'The typed answer picked a worker; it did not write the paragraph. Hand the two proposals to the writing step, retain their sources, and keep execution separate.',
+      [node('Intent', 'Synthesize'), node('Handler', 'Writer with sources'), node('Finish', 'Review the memo')], {signal:0.91})
+  ]),
+  lesson('cost', 'Follow the tokens', 'Lab · Cost & latency',
+    'Compare like with like: source tokens, question tokens, calls and elapsed time. Reusing a saved answer differs from asking a new question.', 'models', [
+    scene('The same paragraph, three times',
+      'Toy meter: one 600-token source, three independent 20-token questions. Ignore framing, caching and output; assume equal per-input-token price.',
+      'How many input tokens does one batched request use, versus three separate requests?',
+      ['620 vs 620', '660 vs 1,860', '600 vs 1,800'], 1,
+      'Batched: 600 + 3×20 = 660. Serial: 3×(600+20) = 1,860. The saving is repeated source tokens. The extra questions still have input tokens.',
+      [node('Source', '600 tokens'), node('Batch', '660 tokens'), node('Serial', '1,860 tokens')], {timings:[90,110,75]}),
+    scene('The answer already on disk',
+      'A stored decision receipt lists category = Purchase request and confidence = 0.77. A reviewer wants to test stricter filing thresholds without changing the predicate.',
+      'Which operation incurs fresh model inference?',
+      ['Replay the same receipt with a 0.85 cutoff', 'Count how many stored answers clear 0.85', 'Ask a new question: “Was a supplier named?”'], 2,
+      'Reapplying policy and counting saved values are local operations. A new predicate needs a new answer unless that exact answer was already captured. Never equate a warm lookup with new inference.',
+      [node('Cached', 'Read the receipt'), node('Local', 'Compare 0.77 vs 0.85'), node('New inference', 'Ask a new predicate')], {timings:[73,98,81]})
+  ])
+];
