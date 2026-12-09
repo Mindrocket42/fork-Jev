@@ -40,7 +40,7 @@ TypeSafe’s own framing: AI-powered **software**, not agents that pick the next
 
 ## 7. You cannot fine-tune Jev
 
-Same RLCD weights for every account. Customize with `state`, `instructions`, and `criteria`. This repo defaults to `jev-1.13.0`. Set `TYPESAFE_MODEL=jev-latest` only when you mean to track the alias.
+Same RLCD weights for every account. Customize with `state`, `instructions`, and `criteria`. Live calls in this repo use `typesafe/jev-1.14` through OpenRouter.
 
 ## 8. Jev 1.13 is literal and cannot count
 

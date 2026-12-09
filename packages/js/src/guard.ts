@@ -234,7 +234,7 @@ export async function guardText(
 
   if (!call) {
     if (!allowFallback) {
-      throw new Error('Jev guard requires a TypeSafe API key (fallback disabled).');
+      throw new Error('Jev guard requires OPENROUTER_API_KEY (fallback disabled).');
     }
     return heuristicGuard(input);
   }

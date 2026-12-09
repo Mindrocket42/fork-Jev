@@ -56,7 +56,7 @@ export async function assessTurn(
 
   if (!call) {
     if (!allowFallback) {
-      throw new Error('Jev turn requires a TypeSafe API key (fallback disabled).');
+      throw new Error('Jev turn requires OPENROUTER_API_KEY (fallback disabled).');
     }
     const route = heuristicRoute(input);
     const guard = heuristicGuard({ text: message, side: 'input', policy });

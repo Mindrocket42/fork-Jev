@@ -18,7 +18,7 @@ _SECRET_PATTERNS = [
     re.compile(r"\bxai-[A-Za-z0-9_-]{20,}\b"),
     re.compile(r"\bBearer\s+[A-Za-z0-9._\-+/=]+\b", re.I),
     re.compile(
-        r"\b(TYPESAFE_API_KEY|JEV_API_KEY|OPENAI_API_KEY|ANTHROPIC_API_KEY|XAI_API_KEY)\s*[=:]\s*\S+",
+        r"\b(TYPESAFE_API_KEY|JEV_API_KEY|OPENROUTER_API_KEY|OPENAI_API_KEY|ANTHROPIC_API_KEY|XAI_API_KEY)\s*[=:]\s*\S+",
         re.I,
     ),
     re.compile(r"\b(api[_-]?key|secret|token|password)\s*[=:]\s*[^\s'\"]{8,}", re.I),

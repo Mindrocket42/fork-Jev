@@ -1,20 +1,8 @@
-/**
- * TypeSafe System One HTTP client.
- *
- * Auth: TYPESAFE_API_KEY, JEV_API_KEY, or ~/.config/typesafe/api_key
- * (override path with TYPESAFE_KEY_FILE). The key is never logged or returned.
- */
-
-import { existsSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
-import { homedir } from 'node:os';
-import path from 'node:path';
 import { containsSecret, redactSecrets, redactString } from './redact.js';
 import type { Answer, Questions } from './questions.js';
 
-export const DEFAULT_ENDPOINT = 'https://api.typesafe.ai/v1/systemone';
-export const DEFAULT_MODEL = 'jev-1.13.0';
-
+export const DEFAULT_ENDPOINT = 'https://openrouter.ai/api/alpha/decisions';
+export const DEFAULT_MODEL = 'typesafe/jev-1.14';
 export type FetchLike = (input: string | URL, init?: RequestInit) => Promise<Response>;
 
 export type SystemOneRequest = {
@@ -33,54 +21,24 @@ export type SystemOneFn = (req: SystemOneRequest) => Promise<SystemOneResponse>;
 
 export type ClientOptions = {
   apiKey?: string;
-  endpoint?: string;
   model?: string;
   fetch?: FetchLike;
   retries?: number;
 };
 
-export function keyFilePath(): string {
-  return process.env.TYPESAFE_KEY_FILE || path.join(homedir(), '.config', 'typesafe', 'api_key');
-}
-
-function candidateKeyFiles(): string[] {
-  if (process.env.TYPESAFE_KEY_FILE) return [process.env.TYPESAFE_KEY_FILE];
-  return [
-    path.join(homedir(), '.config', 'typesafe', 'api_key'),
-    path.join(homedir(), '.typesafe', 'api_key'),
-  ];
-}
-
-async function readKeyFile(file: string): Promise<string | undefined> {
-  try {
-    const raw = await readFile(file, 'utf8');
-    const line = raw.split('\n').find((l) => l.trim() && !l.trim().startsWith('#'));
-    return line?.trim() || undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 export async function resolveApiKey(explicit?: string): Promise<string | undefined> {
   if (explicit?.trim()) return explicit.trim();
-  const env = process.env.TYPESAFE_API_KEY || process.env.JEV_API_KEY;
-  if (env?.trim()) return env.trim();
-  for (const file of candidateKeyFiles()) {
-    const value = await readKeyFile(file);
-    if (value) return value;
-  }
-  return undefined;
+  if (/^(1|true|yes)$/i.test(process.env.JEV_OFFLINE?.trim() ?? '')) return undefined;
+  return process.env.OPENROUTER_API_KEY?.trim() || undefined;
 }
 
 export function keyIsConfigured(key?: string): boolean {
   return Boolean(key && key.length >= 8);
 }
 
-export function describeKeySource(): 'env' | 'file' | 'none' {
-  const env = (process.env.TYPESAFE_API_KEY || process.env.JEV_API_KEY || '').trim();
-  if (env) return 'env';
-  if (candidateKeyFiles().some((file) => existsSync(file))) return 'file';
-  return 'none';
+export function describeKeySource(): 'env' | 'none' {
+  if (/^(1|true|yes)$/i.test(process.env.JEV_OFFLINE?.trim() ?? '')) return 'none';
+  return process.env.OPENROUTER_API_KEY?.trim() ? 'env' : 'none';
 }
 
 function sleep(ms: number): Promise<void> {
@@ -89,13 +47,61 @@ function sleep(ms: number): Promise<void> {
   });
 }
 
-export class TypeSafeError extends Error {
+export class OpenRouterError extends Error {
   status: number;
   constructor(status: number, message: string) {
     super(message);
-    this.name = 'TypeSafeError';
+    this.name = 'OpenRouterError';
     this.status = status;
   }
+}
+
+function decisionText(value: unknown): string {
+  return typeof value === 'string' ? value : (JSON.stringify(value) ?? '');
+}
+
+function decisionQuestion(question: Questions[string]) {
+  const { criteria } = question;
+  return {
+    ...question,
+    instructions: decisionText(question.instructions),
+    criteria: Array.isArray(criteria)
+      ? criteria.map(decisionText)
+      : criteria && Object.fromEntries(Object.entries(criteria).map(([key, value]) => [key, decisionText(value)])),
+  };
+}
+
+function isUnitNumber(value: unknown): value is number {
+  return typeof value === 'number' && value >= 0 && value <= 1;
+}
+
+function validateDecisions(data: SystemOneResponse, questions: Questions): SystemOneResponse {
+  const invalid = () => new OpenRouterError(502, 'OpenRouter returned invalid typed answers.');
+  const answers = data?.answers;
+  if (typeof data?.model !== 'string') throw invalid();
+  if (!answers || typeof answers !== 'object' || Array.isArray(answers) ||
+      Object.keys(answers).length !== Object.keys(questions).length) throw invalid();
+  for (const [id, question] of Object.entries(questions)) {
+    const answer = Object.hasOwn(answers, id) ? answers[id] : undefined;
+    if (!answer || answer.type !== question.type) throw invalid();
+    if (answer.type === 'noul' && !isUnitNumber(answer.noul)) throw invalid();
+    if (answer.type === 'score' && question.type === 'score') {
+      const { score, confidence } = answer;
+      if (typeof score !== 'number' || !Number.isFinite(score) || score < 0 || score > question.criteria.length - 1 ||
+          (confidence !== undefined && !isUnitNumber(confidence))) throw invalid();
+    }
+    if (answer.type === 'choice' && question.type === 'choice') {
+      const { choice, confidence, probabilities } = answer;
+      const criteria = Object.keys(question.criteria);
+      if (typeof choice !== 'string' || !criteria.includes(choice) || !isUnitNumber(confidence) ||
+          !probabilities || typeof probabilities !== 'object' || Array.isArray(probabilities) ||
+          Object.keys(probabilities).length !== criteria.length ||
+          !criteria.every((id) => Object.hasOwn(probabilities, id) && isUnitNumber(probabilities[id]))) {
+        throw invalid();
+      }
+    }
+  }
+  return data;
 }
 
 export async function systemOne(
@@ -103,30 +109,28 @@ export async function systemOne(
   opts: ClientOptions = {},
 ): Promise<SystemOneResponse> {
   const apiKey = await resolveApiKey(opts.apiKey);
-  if (!keyIsConfigured(apiKey)) {
-    throw new TypeSafeError(
+  if (!apiKey || !keyIsConfigured(apiKey)) {
+    throw new OpenRouterError(
       401,
-      'No TypeSafe API key. Set TYPESAFE_API_KEY or write ~/.config/typesafe/api_key (mode 600).',
+      'Set OPENROUTER_API_KEY to enable live decisions.',
     );
   }
 
-  const endpoint = opts.endpoint || process.env.TYPESAFE_ENDPOINT || DEFAULT_ENDPOINT;
-  const model = req.model || opts.model || process.env.TYPESAFE_MODEL || DEFAULT_MODEL;
+  const model = req.model || opts.model || DEFAULT_MODEL;
   const fetchFn = opts.fetch ?? fetch;
   const retries = opts.retries ?? 3;
-  const payload = {
-    state: redactSecrets(req.state),
+  const body = JSON.stringify({
     model,
-    questions: req.questions,
-  };
-  const body = JSON.stringify(payload);
-  if (containsSecret(body)) {
-    throw new TypeSafeError(400, 'Refusing to send state that still looks like it contains a secret.');
+    state: decisionText(redactSecrets(req.state)),
+    questions: Object.fromEntries(Object.entries(req.questions).map(([id, question]) => [id, decisionQuestion(question)])),
+  });
+  if (body.includes(apiKey) || containsSecret(body)) {
+    throw new OpenRouterError(400, 'Refusing to send data that still looks like it contains a secret.');
   }
 
   let lastError: Error | undefined;
   for (let attempt = 0; attempt <= retries; attempt += 1) {
-    const res = await fetchFn(endpoint, {
+    const res = await fetchFn(DEFAULT_ENDPOINT, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -138,14 +142,14 @@ export async function systemOne(
     if (res.status === 429 || res.status === 529) {
       const retryAfter = res.headers.get('retry-after');
       const wait = retryAfter && Number(retryAfter) > 0 ? Number(retryAfter) * 1000 : 250 * 2 ** attempt;
-      await sleep(wait);
+      if (attempt < retries) await sleep(wait);
       continue;
     }
 
     const text = await res.text();
-    const safeText = redactString(text);
+    const safeText = redactString(text.replaceAll(apiKey, '[REDACTED]'));
     if (!res.ok) {
-      lastError = new TypeSafeError(res.status, `TypeSafe API ${res.status}: ${safeText.slice(0, 400)}`);
+      lastError = new OpenRouterError(res.status, `OpenRouter API ${res.status}: ${safeText.slice(0, 400)}`);
       if (res.status >= 500 && attempt < retries) {
         await sleep(250 * 2 ** attempt);
         continue;
@@ -153,19 +157,17 @@ export async function systemOne(
       throw lastError;
     }
 
+    if (text.includes(apiKey)) throw new OpenRouterError(502, `OpenRouter returned the API key in its response.`);
     let parsed: SystemOneResponse;
     try {
-      parsed = JSON.parse(text) as SystemOneResponse;
+      parsed = JSON.parse(text);
     } catch {
-      throw new TypeSafeError(res.status, `TypeSafe API returned non-JSON: ${safeText.slice(0, 200)}`);
+      throw new OpenRouterError(502, `OpenRouter API returned non-JSON: ${safeText.slice(0, 200)}`);
     }
-    if (!parsed.answers || typeof parsed.answers !== 'object') {
-      throw new TypeSafeError(res.status, 'TypeSafe API response missing answers.');
-    }
-    return parsed;
+    return validateDecisions(parsed, req.questions);
   }
 
-  throw lastError ?? new TypeSafeError(429, 'TypeSafe API rate limited after retries.');
+  throw lastError ?? new OpenRouterError(429, `OpenRouter API rate limited after retries.`);
 }
 
 export function createClient(opts: ClientOptions = {}): SystemOneFn {

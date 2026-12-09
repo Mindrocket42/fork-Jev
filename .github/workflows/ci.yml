@@ -9,10 +9,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      TYPESAFE_OFFLINE: "1"
-      TYPESAFE_API_KEY: ""
-      JEV_API_KEY: ""
-      TYPESAFE_KEY_FILE: /tmp/jev-ci-missing-key
+      JEV_OFFLINE: "1"
+      OPENROUTER_API_KEY: ""
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,6 +38,4 @@ jobs:
       - run: npm run typecheck
       - run: npm test
         env:
-          TYPESAFE_API_KEY: ""
-          JEV_API_KEY: ""
-          TYPESAFE_KEY_FILE: /tmp/jev-ci-missing-key
+          OPENROUTER_API_KEY: ""

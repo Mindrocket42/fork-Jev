@@ -30,7 +30,7 @@
         <a class="btn ghost" href="#lab">Operator lab</a>
         <a class="btn ghost" href="https://typesafe.ai/blog/introducing-system-one-models-and-jev" target="_blank" rel="noopener">Announcement</a>
         <a class="btn ghost" href="https://docs.typesafe.ai/" target="_blank" rel="noopener">Docs</a>
-        <a class="btn ghost" href="https://console.typesafe.ai/" target="_blank" rel="noopener">Console</a>
+        <a class="btn ghost" href="https://openrouter.ai/keys" target="_blank" rel="noopener">OpenRouter keys</a>
       </div>
     </div>
   </header>
@@ -173,8 +173,8 @@
       <div id="tab-live" class="tab-panel panel">
         <h2>Live judge</h2>
         <p class="lede">
-          Optional. <code>POST /v1/systemone</code> with the same three questions.
-          Needs <code>TYPESAFE_API_KEY</code>. The key never appears in the UI.
+          Optional. <code>POST /api/alpha/decisions</code> with the same three questions.
+          Set <code>OPENROUTER_API_KEY</code> to use Jev through OpenRouter. The key never appears in the UI.
         </p>
         <label>State
           <textarea id="liveState">Hi, I've been trying to connect my Stripe account for 3 days and it keeps failing. I'm losing sales. Please help ASAP.</textarea>

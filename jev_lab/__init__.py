@@ -1,11 +1,11 @@
 """Jev showcase helpers: HTTP client, cost, and policy in code."""
 
-from .client import TypeSafeError, load_api_key, system_one
+from .client import OpenRouterError, load_api_key, system_one
 from .cost import estimate_cost, fanout_comparison
 from .policy import composite_score, confidence_route, noul_decision, ticket_policy
 
 __all__ = [
-    "TypeSafeError",
+    "OpenRouterError",
     "composite_score",
     "confidence_route",
     "estimate_cost",

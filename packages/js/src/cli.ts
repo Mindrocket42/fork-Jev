@@ -5,7 +5,10 @@
  * Exit codes follow loop-gate / loop-context: 0 proceed · 2 escalate · 1 error.
  */
 
-import { resolveApiKey, keyIsConfigured, describeKeySource, DEFAULT_ENDPOINT, DEFAULT_MODEL } from './client.js';
+import {
+  resolveApiKey, keyIsConfigured, describeKeySource,
+  DEFAULT_ENDPOINT, DEFAULT_MODEL,
+} from './client.js';
 import { routeTask, TIERS } from './route.js';
 import { retrieveContext } from './retrieve.js';
 import { guardText, guardExitCode, type GuardPolicyName, type GuardSide } from './guard.js';
@@ -28,9 +31,8 @@ Usage:
   jev doctor [--json]
 
 Auth (never printed):
-  TYPESAFE_API_KEY or JEV_API_KEY
-  ~/.config/typesafe/api_key or ~/.typesafe/api_key (mode 600)
-  TYPESAFE_KEY_FILE overrides the key file path (tests).
+  OPENROUTER_API_KEY
+  JEV_OFFLINE=1 forces local heuristics.
 
 Without a key, a local heuristic fallback runs so CI stays green. Pass
 --no-fallback to require a live Jev call.
@@ -98,8 +100,8 @@ async function cmdDoctor(flags: Flags): Promise<number> {
   const report = {
     configured,
     source: configured ? describeKeySource() : 'none',
-    endpoint: process.env.TYPESAFE_ENDPOINT || DEFAULT_ENDPOINT,
-    model: process.env.TYPESAFE_MODEL || DEFAULT_MODEL,
+    endpoint: DEFAULT_ENDPOINT,
+    model: DEFAULT_MODEL,
     fallback: !configured,
   };
   if (flags.json) printJson(report);
@@ -108,7 +110,7 @@ async function cmdDoctor(flags: Flags): Promise<number> {
   } else {
     console.log('Jev: no API key. Heuristic fallback will run.');
     console.log(
-      'Set TYPESAFE_API_KEY, or write ~/.config/typesafe/api_key or ~/.typesafe/api_key (chmod 600).',
+      'Set OPENROUTER_API_KEY to enable live decisions.',
     );
   }
   return configured ? 0 : 1;

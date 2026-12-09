@@ -176,7 +176,7 @@ export async function routeTask(
 
   if (!call) {
     if (!allowFallback) {
-      throw new Error('Jev routing requires a TypeSafe API key (fallback disabled).');
+      throw new Error('Jev routing requires OPENROUTER_API_KEY (fallback disabled).');
     }
     return heuristicRoute(input);
   }

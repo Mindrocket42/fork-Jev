@@ -5,14 +5,14 @@ description: Use TypeSafe Jev for typed judgments (Choice, Score, Noul) instead 
 
 # Jev — System One judgments
 
-Jev is TypeSafe's System One model. It does **not** generate text. Send `state` + typed `questions`, get calibrated probabilities back.
+Jev is TypeSafe's decision model, accessed in this repo through OpenRouter. Use the existing Python or TypeScript client to send the state and typed questions and parse the answers.
 
 ```http
-POST https://api.typesafe.ai/v1/systemone
-Authorization: Bearer $TYPESAFE_API_KEY
+POST https://openrouter.ai/api/alpha/decisions
+Authorization: Bearer $OPENROUTER_API_KEY
 ```
 
-Key from the environment or `~/.typesafe/api_key`. Never commit it. Never print it.
+Use the environment key and keep its value out of logs. The provider request uses model `typesafe/jev-1.14`, a state string, and typed questions. The response includes the model's probabilities.
 
 ## When to call Jev
 
@@ -34,7 +34,7 @@ Key from the environment or `~/.typesafe/api_key`. Never commit it. Never print 
 | `score` | `score`, `legend`, `probabilities`, `confidence` | Ordered rubric; can land between levels |
 | `noul` | `noul` (0–1) | P(yes). No separate confidence field |
 
-Question IDs are for your code. They are **not** sent to the model. Put the whole question in `instructions`.
+Question IDs identify results. Put the whole question in `instructions`.
 
 ## Rules
 
@@ -44,14 +44,13 @@ Question IDs are for your code. They are **not** sent to the model. Put the whol
 4. Do not reuse a Noul threshold on a Choice.
 5. Send only the state the questions need. Point at fields with `` `ticket.messages[0].text` ``.
 6. A second HTTP call is only for true dependencies (next options or next state cannot be built yet).
-7. This repo defaults to `jev-1.13.0`. `jev-latest` moves; set it only on purpose.
+7. Use `typesafe/jev-1.14` through OpenRouter.
 
-## Minimal request
+## Minimal client input
 
 ```json
 {
   "state": "I was charged twice. Please refund the duplicate today.",
-  "model": "jev-1.13.0",
   "questions": {
     "department": {
       "type": "choice",

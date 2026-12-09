@@ -14,6 +14,7 @@ PATTERNS = [
     re.compile(r"apikey_[0-9a-f]{20,}", re.I),
     re.compile(r"TYPESAFE_API_KEY\s*=\s*['\"]?apikey_", re.I),
     re.compile(r"sk-[A-Za-z0-9]{20,}"),
+    re.compile(r"sk-or-v1-[a-f0-9]{20,}", re.I),
     re.compile(r"xai-[A-Za-z0-9]{20,}"),
     re.compile(r"ghp_[A-Za-z0-9]{20,}"),
 ]

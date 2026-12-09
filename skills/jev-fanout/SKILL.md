@@ -1,11 +1,11 @@
 ---
 name: jev-fanout
-description: Ask every independent TypeSafe Jev question in one POST /v1/systemone (speculative fan-out). Use for parallel questions, smart-home or compound commands, one-call turn assessment, or when the user runs /jev-fanout. Do not fire one HTTP call per question.
+description: Ask every independent TypeSafe Jev question in one POST /api/alpha/decisions (speculative fan-out). Use for parallel questions, smart-home or compound commands, one-call turn assessment, or when the user runs /jev-fanout. Do not fire one HTTP call per question.
 ---
 
 # Jev speculative fan-out
 
-Ask every independent judgment over the **same state in one** `POST /v1/systemone`. Questions run in parallel and **cannot see each other's answers**. Code consumes the ones that apply.
+Ask every independent judgment over the **same state in one** `POST /api/alpha/decisions`. Questions run in parallel and **cannot see each other's answers**. Code consumes the ones that apply.
 
 Primitives and auth: `skills/jev/SKILL.md`. Official pattern: https://docs.typesafe.ai/patterns/fan-out
 

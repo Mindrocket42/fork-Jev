@@ -7,7 +7,7 @@ The official TypeSafe skill (API, primitives, cookbooks) lives at [typesafe-ai/s
 | Skill | Purpose |
 |-------|---------|
 | [jev](jev/SKILL.md) | When to call Jev; Choice / Score / Noul; request shape |
-| [jev-fanout](jev-fanout/SKILL.md) | Every independent question in one `POST /v1/systemone` |
+| [jev-fanout](jev-fanout/SKILL.md) | Every independent question in one `POST /api/alpha/decisions` |
 | [jev-guardrail](jev-guardrail/SKILL.md) | Input/output hazard screen → pass / review / block |
 | [jev-route](jev-route/SKILL.md) | Confidence lanes (`act` / `confirm` / `human`) and model-tier routing |
 

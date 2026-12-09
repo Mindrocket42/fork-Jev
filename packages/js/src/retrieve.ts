@@ -148,7 +148,7 @@ export async function retrieveContext(
   const call = opts.systemOne ?? (keyIsConfigured(await resolveApiKey()) ? createClient() : undefined);
   if (!call) {
     if (!allowFallback) {
-      throw new Error('Jev retrieval requires a TypeSafe API key (fallback disabled).');
+      throw new Error('Jev retrieval requires OPENROUTER_API_KEY (fallback disabled).');
     }
     return heuristicRetrieve({ ...input, passages });
   }

@@ -163,7 +163,7 @@ export async function classifyTrace(
 
   if (!call) {
     if (!allowFallback) {
-      throw new Error('Jev classify requires a TypeSafe API key (fallback disabled).');
+      throw new Error('Jev classify requires OPENROUTER_API_KEY (fallback disabled).');
     }
     return heuristicClassify(input);
   }

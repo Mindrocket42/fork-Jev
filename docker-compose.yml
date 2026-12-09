@@ -7,4 +7,4 @@ services:
       - HOST=0.0.0.0
       - PORT=7872
       # Optional live judge — pass at runtime, never bake into the image:
-      # - TYPESAFE_API_KEY
+      - OPENROUTER_API_KEY

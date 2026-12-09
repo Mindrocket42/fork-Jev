@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
-from app import TYPESAFE_MODEL, app
-from jev_lab.client import TypeSafeError
+from app import app
+from jev_lab.client import DEFAULT_MODEL, OpenRouterError
 
 FIXTURE_KEY = "apikey_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 
@@ -15,7 +15,7 @@ def test_health_does_not_leak_key():
     data = r.json()
     assert data["ok"] is True
     assert "live" in data
-    assert data["model"] == TYPESAFE_MODEL
+    assert data["model"] == DEFAULT_MODEL
     assert data["features"]["playground"] is True
 
 
@@ -56,7 +56,7 @@ def test_judge_redacts_upstream_errors(monkeypatch):
     monkeypatch.setattr("app.load_api_key", lambda: "present-key")
 
     def boom(*_args, **_kwargs):
-        raise TypeSafeError(401, f"rejected {FIXTURE_KEY}")
+        raise OpenRouterError(401, f"rejected {FIXTURE_KEY}")
 
     monkeypatch.setattr("app.system_one", boom)
     with TestClient(app) as client:
@@ -71,7 +71,7 @@ def test_home_run_does_not_mock_a_live_failure(monkeypatch):
     monkeypatch.setattr("app.load_api_key", lambda: "present-key")
 
     def boom(*_args, **_kwargs):
-        raise TypeSafeError(503, "upstream down")
+        raise OpenRouterError(503, "upstream down")
 
     monkeypatch.setattr("app.system_one", boom)
     with TestClient(app) as client:

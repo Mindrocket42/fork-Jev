@@ -13,9 +13,8 @@ function runCli(args, extraEnv = {}) {
     encoding: 'utf8',
     env: {
       ...process.env,
-      TYPESAFE_API_KEY: '',
-      JEV_API_KEY: '',
-      TYPESAFE_KEY_FILE: path.join(tmpdir(), 'loop-jev-missing-key'),
+      OPENROUTER_API_KEY: '',
+      JEV_OFFLINE: '',
       ...extraEnv,
     },
   });
@@ -30,12 +29,12 @@ test('cli help exits 0', () => {
 });
 
 test('cli doctor reports missing key without printing one', () => {
-  const r = runCli(['doctor', '--json'], { TYPESAFE_MODEL: '' });
+  const r = runCli(['doctor', '--json']);
   assert.equal(r.status, 1);
   const report = JSON.parse(r.stdout);
   assert.equal(report.configured, false);
   assert.equal(report.source, 'none');
-  assert.equal(report.model, 'jev-1.13.0');
+  assert.equal(report.model, 'typesafe/jev-1.14');
   assert.equal(JSON.stringify(report).includes('apikey_'), false);
 });
 

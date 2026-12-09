@@ -33,7 +33,7 @@ export type ScoreAnswer = {
   score: number;
   legend?: Record<string, string>;
   probabilities?: Record<string, number>;
-  confidence: number;
+  confidence?: number;
 };
 export type Answer = NoulAnswer | ChoiceAnswer | ScoreAnswer;
 

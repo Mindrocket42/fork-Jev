@@ -49,7 +49,7 @@
     "Cannot LoRA / fine-tune; customize through the request",
     "Pin jev-1.13.0 if you have tuned thresholds against that version"
   ],
-  "endpoint": "POST https://api.typesafe.ai/v1/systemone",
+  "endpoint": "POST https://openrouter.ai/api/alpha/decisions",
   "sdks": ["typesafe-sdk (Python)", "@typesafe-ai/sdk (JavaScript)"],
   "where_it_runs": [
     {"name": "TypeSafe API", "url": "https://console.typesafe.ai"},

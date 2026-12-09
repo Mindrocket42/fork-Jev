@@ -13,4 +13,4 @@
 | Reuse a Noul 0.7 threshold on Choice.confidence | Separate gates; plot on your data |
 | Treat low confidence as a yes | `confirm` or `human` |
 | Put side effects inside the model call | Policy module, then act |
-| Commit `TYPESAFE_API_KEY` | `.env` or `~/.typesafe/api_key` |
+| Commit `OPENROUTER_API_KEY` | An environment secret or ignored `.env` |

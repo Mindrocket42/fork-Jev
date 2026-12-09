@@ -1,6 +1,6 @@
 # Examples
 
-Offline fixtures by default. Add `--live` to call `POST /v1/systemone` when `TYPESAFE_API_KEY` is set.
+Offline fixtures by default. Export `OPENROUTER_API_KEY` and add `--live` to use OpenRouter.
 
 | Script | Primitive / pattern |
 |--------|---------------------|

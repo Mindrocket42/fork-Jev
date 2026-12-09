@@ -21,7 +21,13 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from jev_lab.client import DEFAULT_MODEL, TypeSafeError, load_api_key, system_one
+from jev_lab.client import (
+    DEFAULT_MODEL,
+    OPENROUTER_ENDPOINT,
+    OpenRouterError,
+    load_api_key,
+    system_one,
+)
 from jev_lab.cost import estimate_cost, fanout_comparison
 from jev_lab.home import (
     EXAMPLES,
@@ -47,8 +53,6 @@ load_dotenv(ROOT / ".env")
 
 HOST = os.getenv("HOST", "127.0.0.1")
 PORT = int(os.getenv("PORT", "7872"))
-TYPESAFE_MODEL = os.getenv("TYPESAFE_MODEL", DEFAULT_MODEL).strip() or DEFAULT_MODEL
-TYPESAFE_BASE_URL = os.getenv("TYPESAFE_BASE_URL", "https://api.typesafe.ai").rstrip("/")
 VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 
 STATIC_DIR = ROOT / "static"
@@ -90,9 +94,9 @@ def _load(name: str) -> Any:
 def health() -> dict[str, Any]:
     return {
         "ok": True,
-        "model": TYPESAFE_MODEL,
+        "model": DEFAULT_MODEL,
         "live": bool(load_api_key()),
-        "base_url": TYPESAFE_BASE_URL,
+        "base_url": OPENROUTER_ENDPOINT.removesuffix("/decisions"),
         "version": VERSION,
         "features": {
             "hidden_knowledge": True,
@@ -194,7 +198,7 @@ class JudgeRequest(BaseModel):
     model: str | None = None
 
 
-def _live_failure(exc: TypeSafeError) -> HTTPException:
+def _live_failure(exc: OpenRouterError) -> HTTPException:
     """Surface a live failure. Never substitute a mock decision for it."""
     detail = redact_string(exc.body)[:400]
     return HTTPException(
@@ -208,7 +212,7 @@ def judge(req: JudgeRequest) -> dict[str, Any]:
     if not load_api_key():
         raise HTTPException(
             400,
-            "Live judge needs TYPESAFE_API_KEY. Use playground fixtures, or set the key in .env",
+            "Live judge needs OPENROUTER_API_KEY. Use playground fixtures or configure a key.",
         )
     questions = req.questions or _load("playground.json")["questions"]
     t0 = time.perf_counter()
@@ -216,10 +220,9 @@ def judge(req: JudgeRequest) -> dict[str, Any]:
         data = system_one(
             req.state,
             questions,
-            model=req.model or TYPESAFE_MODEL,
-            base_url=TYPESAFE_BASE_URL,
+            model=req.model,
         )
-    except TypeSafeError as exc:
+    except OpenRouterError as exc:
         raise _live_failure(exc) from exc
     latency_ms = round((time.perf_counter() - t0) * 1000)
     answers = data.get("answers") or {}
@@ -283,14 +286,12 @@ def home_run(req: HomeRun) -> dict[str, Any]:
             data = system_one(
                 state,
                 questions,
-                model=TYPESAFE_MODEL,
-                base_url=TYPESAFE_BASE_URL,
             )
-        except TypeSafeError as exc:
+        except OpenRouterError as exc:
             raise _live_failure(exc) from exc
         answers = data.get("answers") or {}
         source = "live"
-        model = data.get("model") or TYPESAFE_MODEL
+        model = data.get("model") or DEFAULT_MODEL
         usage = data.get("usage") or {}
     else:
         answers = mock_answers(req.request, home, req.speaking_to, questions)

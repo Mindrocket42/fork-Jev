@@ -10,7 +10,7 @@ const SECRET_PATTERNS: RegExp[] = [
   /\bgithub_pat_[A-Za-z0-9_]{20,}\b/g,
   /\bxai-[A-Za-z0-9_-]{20,}\b/g,
   /\bBearer\s+[A-Za-z0-9._\-+/=]+\b/gi,
-  /\b(TYPESAFE_API_KEY|JEV_API_KEY|OPENAI_API_KEY|ANTHROPIC_API_KEY|XAI_API_KEY)\s*[=:]\s*\S+/gi,
+  /\b(TYPESAFE_API_KEY|JEV_API_KEY|OPENROUTER_API_KEY|OPENAI_API_KEY|ANTHROPIC_API_KEY|XAI_API_KEY)\s*[=:]\s*\S+/gi,
   /\b(api[_-]?key|secret|token|password)\s*[=:]\s*[^\s'"]{8,}/gi,
 ];
 

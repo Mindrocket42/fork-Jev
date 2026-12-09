@@ -2,7 +2,7 @@
 
 **Not on npm.** Install from this directory (`npm install` here, or a git dependency on `packages/js`). This package version (`0.1.0`) is the harness. The lab showcase version is the repo root `VERSION` file and moves on its own.
 
-TypeScript client + CLI for TypeSafe Jev, aimed at **agent harnesses**. Default model is `jev-1.13.0`. Set `TYPESAFE_MODEL=jev-latest` to track the alias.
+TypeScript client + CLI for TypeSafe Jev, aimed at **agent harnesses**. With `OPENROUTER_API_KEY`, it uses OpenRouter's `typesafe/jev-1.14`.
 
 Same queries Loop Engineering ships as [`tools/loop-jev`](https://github.com/cobusgreyling/loop-engineering/tree/main/tools/loop-jev).
 
@@ -22,6 +22,6 @@ npx jev doctor
 npx jev route --goal "Draft daily triage" --level L1 --json
 ```
 
-Auth: `TYPESAFE_API_KEY` or `JEV_API_KEY`, then `~/.config/typesafe/api_key` or `~/.typesafe/api_key` (mode 600). Never commit the key. Without a key, a heuristic fallback runs. `npx jev doctor` reports `none` when no key file is present.
+Export `OPENROUTER_API_KEY` in the CLI's shell to use OpenRouter. Never commit a key. Without a key, a heuristic fallback runs. Use `npx jev doctor` to check the active endpoint and model.
 
 See the [repo README](../../README.md) and [Loop Engineering Jev guide](https://github.com/cobusgreyling/loop-engineering/blob/main/docs/jev.md).

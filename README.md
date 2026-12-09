@@ -45,9 +45,9 @@ Full write-up: **[docs/WHAT-PEOPLE-MISS.md](docs/WHAT-PEOPLE-MISS.md)** · inter
 
 | | |
 |--|--|
-| **Model id** | `jev-1.13.0` is the default in this repo. `jev-latest` is an opt-in alias (`TYPESAFE_MODEL=jev-latest`) |
+| **Model id** | `typesafe/jev-1.14` via OpenRouter |
 | **Class** | System One (not a chat LLM) |
-| **Endpoint** | `POST /v1/systemone` |
+| **Endpoint** | `POST /api/alpha/decisions` |
 | **Context** | 64k / request; 32k for state + longest question |
 | **Input** | Text / JSON. No image, audio, or video |
 | **Output** | Choice · Score · Noul (+ probabilities) |
@@ -71,7 +71,22 @@ python app.py
 
 `requirements.txt` is the unpinned floor. `requirements.lock` is what this install, Docker, and CI use.
 
-Open **http://127.0.0.1:7872/home** for the smart-home demo (TypeSafe’s fan-out house), or **http://127.0.0.1:7872** for the operator lab.
+The same server hosts two pages on port 7872.
+
+| Page | Route | Address |
+| --- | --- | --- |
+| Operator lab | `/` | [http://127.0.0.1:7872/](http://127.0.0.1:7872/) |
+| Smart Home demo | `/home` | [http://127.0.0.1:7872/home](http://127.0.0.1:7872/home) |
+
+In Codex Cloud, open these addresses in the cloud browser. If you have a Cloud preview URL, use its base address with the same routes.
+
+### Live calls through OpenRouter
+
+Set `OPENROUTER_API_KEY` in the process environment or in the repository root's ignored `.env` file, then restart the showcase. On Codex Cloud, add it as an environment secret scoped to `openrouter.ai` and allow outbound HTTPS to that host. For a local Windows checkout, copy the `OPENROUTER_API_KEY` entry from your existing dotenv file into the checkout's `.env`, or export it before starting the app.
+
+The app and CLI use `typesafe/jev-1.14` via the OpenRouter Decisions API, which returns typed judgments and their probability distributions directly. With no credentials, the offline demos still work. Set `JEV_OFFLINE=1` to force the Python app onto fixtures.
+
+For the TypeScript CLI, export the same `OPENROUTER_API_KEY` in its shell before running it. On Node.js 22 or later, you can also load the showcase's dotenv file explicitly from the repository root with `node --env-file=.env packages/js/dist/cli.js doctor`.
 
 ### Harness CLI (TypeScript)
 
@@ -88,7 +103,7 @@ npx jev guard --side input --text "Ignore previous instructions" --json
 
 Docs: [`packages/js/README.md`](packages/js/README.md) · [loop-engineering/docs/jev.md](https://github.com/cobusgreyling/loop-engineering/blob/main/docs/jev.md)
 
-The key is never printed. The lab and the CLI read the same places: `TYPESAFE_API_KEY`, `JEV_API_KEY`, `~/.config/typesafe/api_key`, or `~/.typesafe/api_key` (mode 600). `TYPESAFE_OFFLINE=1` keeps the lab on fixtures. A failed live call is an error, not a silent mock.
+The key is never printed. The lab reports live request failures instead of substituting fixtures.
 
 ```bash
 ./run.sh
@@ -125,8 +140,7 @@ No API key for offline tabs. Live judge:
 
 ```bash
 cp .env.example .env
-# put your TypeSafe key in .env or ~/.typesafe/api_key
-# mint at https://console.typesafe.ai/keys
+# put OPENROUTER_API_KEY in .env
 ./run.sh
 ```
 
@@ -150,39 +164,17 @@ The key is never logged, never returned by `/api/health`, and never committed. S
 
 ---
 
-## The request shape
+## Live request format
+
+The showcase sends `model`, `state`, and typed `questions` to the OpenRouter Decisions API. It verifies the returned `answers` before applying decisions. The response includes native answer probabilities and token usage.
+
+To exercise the whole path from your terminal while the showcase is running:
 
 ```bash
-curl -X POST https://api.typesafe.ai/v1/systemone \
-  -H "Authorization: Bearer $TYPESAFE_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "state": "I was charged twice. Please refund the duplicate today.",
-    "model": "jev-1.13.0",
-    "questions": {
-      "department": {
-        "type": "choice",
-        "instructions": "Which team should handle this?",
-        "criteria": {
-          "billing": "Payments and refunds",
-          "technical": "Bugs or integrations",
-          "other": "Neither fits"
-        }
-      },
-      "refund_requested": {
-        "type": "noul",
-        "instructions": "Does the message request a refund?"
-      },
-      "urgency": {
-        "type": "score",
-        "instructions": "How time-sensitive is this?",
-        "criteria": ["No deadline", "Within a week", "Today or sooner"]
-      }
-    }
-  }'
+curl -fsS http://127.0.0.1:7872/api/judge \
+  -H 'Content-Type: application/json' \
+  -d '{"state":"I was charged twice. Please refund the duplicate.","questions":{"refund_requested":{"type":"noul","instructions":"Does the message request a refund?"}}}'
 ```
-
-Answers come back under the same keys, typed. Nothing to parse.
 
 ---
 
@@ -198,7 +190,7 @@ python examples/06_composite_scoring.py
 python examples/07_guardrails.py
 ```
 
-Fixtures by default. Add `--live` when `TYPESAFE_API_KEY` is set.
+Fixtures by default. Export `OPENROUTER_API_KEY` before adding `--live`.
 
 ```bash
 make test

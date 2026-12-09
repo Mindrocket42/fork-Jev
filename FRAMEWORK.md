@@ -23,7 +23,7 @@ Clone, `./run.sh`, browser. No key required.
 | Patterns | Yes | Fan-out, confidence routing, composite, intent |
 | Jaggedness | Yes | What Jev 1.13 cannot do |
 | Scenarios | Yes | Where it belongs vs a chat model |
-| Live judge | Needs key | Real `POST /v1/systemone` |
+| Live judge | Needs key | Real `POST /api/alpha/decisions` |
 | Model card | Yes | Specs, aliases, gotchas |
 
 Live is a **tab**, not a gate.
@@ -77,7 +77,7 @@ Tracked vendor claims sit in `data/claims.json` with nuance, not as slogans.
 Public repo. World-readable history.
 
 - `.env` gitignored; `.env.example` empty
-- Key may live in `TYPESAFE_API_KEY`, `JEV_API_KEY`, `~/.config/typesafe/api_key`, or `~/.typesafe/api_key` (mode 600)
+- Key may live in the `OPENROUTER_API_KEY` environment variable or ignored `.env` file
 - `/api/health` reports `live: true/false`, never the key
 - State is redacted before it is sent. Upstream errors are redacted before they are shown.
 - `scripts/secret_scan.py` + CI fail on `apikey_…`

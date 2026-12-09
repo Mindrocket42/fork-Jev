@@ -3,52 +3,41 @@
 import json
 
 import httpx
+import pytest
 
-from jev_lab.client import DEFAULT_MODEL, TypeSafeError, load_api_key, system_one
+from jev_lab.client import DEFAULT_MODEL, OpenRouterError, load_api_key, system_one
 
 FIXTURE_KEY = "apikey_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 
 
-def _isolate(monkeypatch, key_file: str = "/tmp/jev-test-no-key-file") -> None:
-    monkeypatch.delenv("TYPESAFE_OFFLINE", raising=False)
-    monkeypatch.delenv("TYPESAFE_API_KEY", raising=False)
-    monkeypatch.delenv("JEV_API_KEY", raising=False)
-    monkeypatch.delenv("TYPESAFE_MODEL", raising=False)
-    monkeypatch.setenv("TYPESAFE_KEY_FILE", key_file)
+def _isolate(monkeypatch) -> None:
+    monkeypatch.delenv("JEV_OFFLINE", raising=False)
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
 
 
 def test_default_model_is_pinned():
-    assert DEFAULT_MODEL == "jev-1.13.0"
+    assert DEFAULT_MODEL == "typesafe/jev-1.14"
 
 
 def test_offline_env_ignores_key(monkeypatch):
-    monkeypatch.setenv("TYPESAFE_OFFLINE", "1")
-    monkeypatch.setenv("TYPESAFE_API_KEY", "present-but-offline")
+    monkeypatch.setenv("JEV_OFFLINE", "1")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "present-but-offline")
     assert load_api_key() == ""
 
 
-def test_env_key_prefers_typesafe_over_jev(monkeypatch):
+def test_openrouter_key_is_the_only_live_credential(monkeypatch):
     _isolate(monkeypatch)
-    monkeypatch.setenv("JEV_API_KEY", "from-jev")
-    monkeypatch.setenv("TYPESAFE_API_KEY", "from-typesafe")
-    assert load_api_key() == "from-typesafe"
+    monkeypatch.setenv("TYPESAFE_API_KEY", "old-key")
+    assert load_api_key() == ""
+    monkeypatch.setenv("OPENROUTER_API_KEY", "  openrouter-key  ")
+    assert load_api_key() == "openrouter-key"
 
 
-def test_jev_env_key_when_typesafe_unset(monkeypatch):
-    _isolate(monkeypatch)
-    monkeypatch.setenv("JEV_API_KEY", "from-jev")
-    assert load_api_key() == "from-jev"
+def _decisions(answers):
+    return {"model": DEFAULT_MODEL, "answers": answers}
 
 
-def test_key_file_skips_comments(monkeypatch, tmp_path):
-    key_file = tmp_path / "api_key"
-    key_file.write_text("# comment\n\n  from-file  \nignored\n", encoding="utf-8")
-    _isolate(monkeypatch, str(key_file))
-    assert load_api_key() == "from-file"
-
-
-def test_system_one_redacts_state_and_pins_model(monkeypatch):
-    monkeypatch.delenv("TYPESAFE_MODEL", raising=False)
+def test_system_one_redacts_state_and_pins_model():
     seen: dict[str, str] = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -56,7 +45,7 @@ def test_system_one_redacts_state_and_pins_model(monkeypatch):
         seen["auth"] = request.headers["Authorization"]
         return httpx.Response(
             200,
-            json={"model": "jev-1.13.0", "answers": {"ok": {"type": "noul", "noul": 1}}},
+            json=_decisions({"ok": {"type": "noul", "noul": 1}}),
         )
 
     result = system_one(
@@ -72,7 +61,7 @@ def test_system_one_redacts_state_and_pins_model(monkeypatch):
     assert "super-secret-key-value" not in body
     assert "test-key-value" not in body
     assert "[REDACTED]" in body
-    assert json.loads(body)["model"] == "jev-1.13.0"
+    assert json.loads(body)["model"] == "typesafe/jev-1.14"
     assert seen["auth"] == "Bearer test-key-value"
     assert result["answers"]["ok"]["noul"] == 1
 
@@ -84,7 +73,7 @@ def test_system_one_retries_429_then_succeeds():
         calls["n"] += 1
         if calls["n"] == 1:
             return httpx.Response(429, json={"error": "slow"}, headers={"retry-after": "0"})
-        return httpx.Response(200, json={"model": "jev-1.13.0", "answers": {"x": {"type": "noul", "noul": 1}}})
+        return httpx.Response(200, json=_decisions({"x": {"type": "noul", "noul": 1}}))
 
     result = system_one(
         "hi",
@@ -110,10 +99,51 @@ def test_system_one_error_does_not_echo_the_key():
             transport=httpx.MockTransport(handler),
             sleep=lambda _seconds: None,
         )
-    except TypeSafeError as exc:
+    except OpenRouterError as exc:
         assert exc.status_code == 401
         assert FIXTURE_KEY not in exc.body
         assert "apikey_" not in str(exc)
         assert "[REDACTED]" in exc.body
     else:
-        raise AssertionError("expected TypeSafeError")
+        raise AssertionError("expected OpenRouterError")
+
+
+def test_openrouter_sends_native_decisions_and_preserves_scores(monkeypatch):
+    _isolate(monkeypatch)
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-router-credential")
+    questions = {
+        "go": {"type": "noul", "instructions": {"question": "Go?"}},
+        "urgency": {"type": "score", "instructions": "How urgent?", "criteria": ["Low", "Medium", "High"]},
+    }
+    answers = {
+        "go": {"type": "noul", "noul": 0.8},
+        "urgency": {"type": "score", "score": 1.8, "confidence": 0.8},
+    }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        assert str(request.url) == "https://openrouter.ai/api/alpha/decisions"
+        assert body["model"] == "typesafe/jev-1.14"
+        assert request.headers["Authorization"] == "Bearer test-router-credential"
+        assert json.loads(body["questions"]["go"]["instructions"]) == questions["go"]["instructions"]
+        assert body["questions"]["urgency"] == questions["urgency"]
+        assert json.loads(body["state"])["token"] == "[REDACTED]"
+        return httpx.Response(200, json={
+            **_decisions(answers),
+            "usage": {"input_tokens": 9, "output_tokens": 4},
+        })
+
+    assert system_one({"token": "private"}, questions, transport=httpx.MockTransport(handler)) == {
+        "model": "typesafe/jev-1.14", "answers": answers, "usage": {"input_tokens": 9, "output_tokens": 4},
+    }
+
+
+def test_openrouter_rejects_malformed_answers(monkeypatch):
+    _isolate(monkeypatch)
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-router-credential")
+    transport = httpx.MockTransport(lambda _request: httpx.Response(200, json=_decisions({
+        "go": {"type": "noul", "noul": "yes"},
+    })))
+    with pytest.raises(OpenRouterError, match="OpenRouter returned invalid typed answers") as error:
+        system_one("state", {"go": {"type": "noul", "instructions": "Go?"}}, transport=transport)
+    assert error.value.status_code == 502
